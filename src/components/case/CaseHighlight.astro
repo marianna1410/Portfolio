@@ -1,0 +1,77 @@
+---
+/**
+ * CaseHighlight.astro — grey-rail highlight (optional italic quote box + body).
+ *
+ * Extracted from CaseSolution's `.case-highlight` block so the same treatment
+ * can be reused in the Project Overview and in the Beauty Store case blocks
+ * ("Why" explanations). Styles are identical to the original: a 4px grey pill
+ * rail, an optional light-grey italic quote box, and an 18px body paragraph.
+ */
+interface Props {
+  /** Optional italic quote shown in a light-grey box above the body. */
+  quote?: string;
+  /** The explanatory body text. */
+  body: string;
+}
+
+const { quote, body } = Astro.props;
+---
+
+<div class="case-highlight">
+  <span class="case-highlight__rail" aria-hidden="true"></span>
+  <div class="case-highlight__content">
+    {quote && <blockquote class="case-highlight__quote">{quote}</blockquote>}
+    <p class="case-highlight__body">{body}</p>
+  </div>
+</div>
+
+<style>
+  .case-highlight {
+    display: flex;
+    gap: var(--space-inline-lg); /* 16px */
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .case-highlight__rail {
+    width: 4px;
+    flex-shrink: 0;
+    background: var(--color-bg-grey-muted);
+    border-radius: var(--radius-pill);
+    align-self: stretch;
+  }
+
+  .case-highlight__content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-md); /* 12px */
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .case-highlight__quote {
+    margin: 0;
+    padding: var(--space-inset-sm); /* 8px */
+    background-color: var(--color-bg-light-grey);
+    border-radius: var(--radius-l);
+    font-family: var(--font-family-body);
+    font-style: italic;
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-body-large);
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-text-grey-muted);
+    white-space: pre-wrap;
+  }
+
+  .case-highlight__body {
+    margin: 0;
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-body-large);
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-text-grey-muted);
+  }
+</style>

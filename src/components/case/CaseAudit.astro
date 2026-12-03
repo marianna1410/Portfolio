@@ -1,0 +1,102 @@
+---
+/**
+ * CaseAudit.astro — "Where the old search let users down" section (Beauty Store).
+ * Figma 1237:9572 "audit".
+ *
+ *   [RESEARCH · AUDIT] caption + headline   ← CaseSectionHeader
+ *   ↕ 16px
+ *   Intro paragraph (18 #737373)
+ *   ↕ 48px
+ *   Core problems found (20 SemiBold) + numbered list (18 #737373)
+ *   ↕ 20px
+ *   Audit table (CaseAuditTable)
+ */
+import CaseSectionHeader from './CaseSectionHeader.astro';
+import CaseAuditTable from './CaseAuditTable.astro';
+import type { BeautyAudit } from '../../content/cases/beauty-store';
+
+interface Props {
+  audit: BeautyAudit;
+}
+
+const { audit } = Astro.props;
+---
+
+<section class="case-audit" id="audit">
+  <div class="case-audit__intro">
+    <CaseSectionHeader caption="RESEARCH · AUDIT" headline={audit.heading} as="h2" />
+    <p class="case-audit__lead">{audit.intro}</p>
+  </div>
+
+  <div class="case-audit__problems">
+    <div class="case-audit__core">
+      <h3 class="case-audit__core-heading text-headline-semibold">{audit.coreHeading}</h3>
+      <ol class="case-audit__core-list">
+        {audit.coreProblems.map((item) => (
+          <li class="case-audit__core-item">{item}</li>
+        ))}
+      </ol>
+    </div>
+
+    <CaseAuditTable audit={audit} />
+  </div>
+</section>
+
+<style>
+  .case-audit {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-5xl); /* 48px between intro and the problems/table block */
+    width: 100%;
+  }
+
+  .case-audit__intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-lg); /* 16px between headline and lead */
+  }
+
+  .case-audit__lead {
+    margin: 0;
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-body-large); /* 18 */
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-text-grey-muted);
+  }
+
+  .case-audit__problems {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-xl); /* 20px between core-problems text and the table */
+  }
+
+  .case-audit__core {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-md); /* 12px between heading and list */
+  }
+
+  .case-audit__core-heading {
+    /* .text-headline-semibold = 20 SemiBold #252525 */
+    margin: 0;
+    color: var(--color-text-black);
+  }
+
+  .case-audit__core-list {
+    margin: 0;
+    padding-left: 27px; /* matches Figma ms-[27px] marker indent */
+    list-style: decimal;
+    color: var(--color-text-grey-muted);
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-body-large); /* 18 */
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-wide);
+  }
+
+  .case-audit__core-item + .case-audit__core-item {
+    margin-top: var(--space-stack-sm); /* 8px between items */
+  }
+</style>

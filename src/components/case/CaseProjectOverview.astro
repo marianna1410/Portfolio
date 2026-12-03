@@ -14,8 +14,12 @@ import Tag from '../Tag.astro';
 import arrowRightBullet from '../../assets/icons/arrow-right-bullet.svg';
 
 interface Props {
-  /** The descriptive paragraph (rendered as h4-medium style). */
-  paragraph: string;
+  /**
+   * The descriptive paragraph(s), rendered as h4-medium. Pass a single
+   * string (Lucida/Vaia) or an array for multi-paragraph overviews
+   * (Beauty Store) — each entry becomes its own <p> with the 16px stack gap.
+   */
+  paragraph: string | string[];
   /** Role bullets — each becomes a row with arrow-right-bullet icon. */
   role: string[];
   /** Methods text — plain string with `·` separators per Figma. */
@@ -23,12 +27,15 @@ interface Props {
 }
 
 const { paragraph, role, methods } = Astro.props;
+const paragraphs = Array.isArray(paragraph) ? paragraph : [paragraph];
 ---
 
 <section class="case-overview" id="overview" aria-labelledby="overview-label">
   <header class="case-overview__title-block">
     <Tag label="PROJECT OVERVIEW" variant="light" id="overview-label" />
-    <p class="case-overview__paragraph text-h4-medium">{paragraph}</p>
+    {paragraphs.map((p) => (
+      <p class="case-overview__paragraph text-h4-medium">{p}</p>
+    ))}
   </header>
 
   <div class="case-overview__details">
@@ -55,6 +62,9 @@ const { paragraph, role, methods } = Astro.props;
       <p class="case-overview__methods-text text-body-large-regular">{methods}</p>
     </div>
   </div>
+
+  {/* Optional trailing content (e.g. a CaseHighlight) — unused by Lucida/Vaia. */}
+  <slot />
 </section>
 
 <style>

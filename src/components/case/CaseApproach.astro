@@ -1,0 +1,102 @@
+---
+/**
+ * CaseApproach.astro — "From research to handoff" block (Beauty Store).
+ * Figma 1237:9540 "Research / methods".
+ *
+ *   [APPROACH] caption pill            ← CaseSectionHeader (light tag)
+ *   ↕ 16px (internal to header)
+ *   Headline (h3 32 Medium #252525)
+ *   ↕ 32px stack
+ *   Ordered list — 5 stages, each a bold lead word + muted body
+ *   (18 #737373, list-decimal, 8px between, 27px marker indent)
+ *   ↕ 48px stack
+ *   Stages visual (grey panel with 5 numbered cards, rounded 12)
+ *
+ * Mirrors CaseResearchFindings' list + media conventions so the Beauty Store
+ * case stays visually consistent with Lucida/Vaia.
+ */
+import { Image } from 'astro:assets';
+import CaseSectionHeader from './CaseSectionHeader.astro';
+import type { BeautyApproach } from '../../content/cases/beauty-store';
+
+interface Props {
+  approach: BeautyApproach;
+}
+
+const { approach } = Astro.props;
+---
+
+<section class="case-approach" id="approach">
+  <div class="case-approach__intro">
+    <CaseSectionHeader caption="APPROACH" headline={approach.heading} as="h2" />
+    <ol class="case-approach__stages">
+      {approach.stages.map((stage) => (
+        <li class="case-approach__stage">
+          <strong class="case-approach__stage-lead">{stage.lead}</strong>{stage.body}
+        </li>
+      ))}
+    </ol>
+  </div>
+
+  <div class="case-approach__visual">
+    <Image
+      src={approach.image}
+      alt={approach.imageAlt}
+      width={1736}
+      height={632}
+      quality={90}
+      class="case-approach__visual-img"
+    />
+  </div>
+</section>
+
+<style>
+  .case-approach {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-5xl); /* 48px between the text intro and the visual */
+    width: 100%;
+  }
+
+  .case-approach__intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-3xl); /* 32px between the header and the list */
+  }
+
+  /* ── Stages list ─────────────────────────────────────────────────────── */
+  .case-approach__stages {
+    margin: 0;
+    padding-left: 27px; /* matches Figma ms-[27px] marker indent */
+    list-style: decimal;
+    color: var(--color-text-grey-muted);
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-body-large); /* 18 */
+    line-height: var(--line-height-base);   /* 1.48 */
+    letter-spacing: var(--letter-spacing-wide);
+  }
+
+  .case-approach__stage + .case-approach__stage {
+    margin-top: var(--space-stack-sm); /* 8px between items (Figma mb-[8px]) */
+  }
+
+  .case-approach__stage-lead {
+    font-weight: var(--font-weight-semibold);
+    /* colour inherits --color-text-grey-muted — the bold weight is the only
+       distinction, per Figma (lead span is SemiBold, same #737373). */
+  }
+
+  /* ── Visual ──────────────────────────────────────────────────────────── */
+  .case-approach__visual {
+    width: 100%;
+    border-radius: var(--radius-l); /* 12px — rounds the baked grey panel */
+    overflow: hidden;
+  }
+
+  .case-approach__visual-img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+</style>

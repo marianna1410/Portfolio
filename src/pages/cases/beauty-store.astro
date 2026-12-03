@@ -1,0 +1,62 @@
+---
+/**
+ * Beauty Store case study — dedicated static page.
+ *
+ * Beauty Store diverges from the Lucida/Vaia template (data tables, a
+ * before/after image format, a Mobile showcase), so it gets its own page
+ * instead of the shared [slug].astro route. It still reuses the shared case
+ * chrome (CaseLayout, CaseHero, CaseProjectOverview, CaseDivider, …) and adds
+ * bespoke components for the parts the template doesn't cover.
+ *
+ * Built incrementally — sections are wired in as they are implemented.
+ */
+import CaseLayout from '../../layouts/CaseLayout.astro';
+import CaseHero from '../../components/case/CaseHero.astro';
+import CaseProjectOverview from '../../components/case/CaseProjectOverview.astro';
+import CaseDivider from '../../components/case/CaseDivider.astro';
+import CaseHighlight from '../../components/case/CaseHighlight.astro';
+import CaseApproach from '../../components/case/CaseApproach.astro';
+import CaseAudit from '../../components/case/CaseAudit.astro';
+
+import data from '../../content/cases/beauty-store';
+
+const { hero, overview, approach, audit } = data;
+
+// TOC entries for this case (section ids must match the rendered anchors).
+const tocItems = [
+  { id: 'overview', label: 'Project Overview' },
+  { id: 'approach', label: 'Approach' },
+  { id: 'audit', label: 'Audit' },
+  { id: 'competitors', label: 'Competitors' },
+  { id: 'problems', label: 'Problems & Solutions' },
+  { id: 'mobile', label: 'Mobile' },
+  { id: 'summary', label: 'Summary' },
+];
+---
+
+<CaseLayout title={data.title} description={data.description} tocItems={tocItems}>
+  <CaseHero
+    tags={hero.tags}
+    title={hero.title}
+    image={hero.image}
+    imageAlt={hero.imageAlt}
+  />
+
+  <CaseProjectOverview
+    paragraph={overview.paragraphs}
+    role={overview.role}
+    methods={overview.methods}
+  >
+    <CaseHighlight body={overview.highlight.body} />
+  </CaseProjectOverview>
+
+  <CaseDivider />
+
+  <CaseApproach approach={approach} />
+
+  <CaseDivider />
+
+  <CaseAudit audit={audit} />
+
+  <CaseDivider />
+</CaseLayout>
