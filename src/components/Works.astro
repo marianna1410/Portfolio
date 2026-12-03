@@ -4,25 +4,48 @@ import { Image } from 'astro:assets';
 // Hover = gentle Ken-Burns zoom on this single image (Marianna's Phase 2 call,
 // kept for the redesign — a two-image cross-fade "ghosts" between the differing
 // UI states and reads as a pulse, so the smooth scale is preferred).
+import beautyStoreDefaultDark from '../assets/projects/beauty-store-default-dark.png';
 import lucidaDefaultDark from '../assets/projects/lucida-default-dark.png';
-import vaiaDefaultDark    from '../assets/projects/vaia-default-dark.png';
+import vaiaDefaultDark    from '../assets/projects/vaia-default-dark-v2.png';
+import anywayDefaultDark  from '../assets/projects/anyway-default-dark.png';
 
 /**
- * Selected Works data — kept inline here since there are only 2 cases.
- * Tags + titles per Figma node 472:16047. Links route to case study pages.
+ * Selected Works data — kept inline here. Tags + titles per Figma home
+ * node 1120:46061 (Selected Works, 4 cards). Order: Beauty Store → Lucida
+ * → Vaia → Anyway.
+ *
+ * Cards with an `href` route to a case study page. Anyway is a "coming soon"
+ * pet project — `href: null`, so it renders as a non-interactive card
+ * (no link, no pointer cursor) while keeping the same hover zoom.
  */
 const works = [
+  {
+    slug: 'beauty-store',
+    tags: ['Website', 'Beauty Store', 'Shipped'],
+    title: 'Redesigning search for a professional beauty store so users find products on the first try',
+    defaultImg: beautyStoreDefaultDark,
+    href: '/cases/beauty-store',
+  },
   {
     slug: 'lucida',
     tags: ['Mobile App', 'Language Learning', 'Redesign Concept'],
     title: 'Bringing structure and confidence to speaking practice through proven learning patterns',
     defaultImg: lucidaDefaultDark,
+    href: '/cases/lucida',
   },
   {
     slug: 'vaia',
     tags: ['Mobile App', 'EdTech', 'Redesign Concept'],
     title: "Restoring students' control and transparency over automated exam preparation",
     defaultImg: vaiaDefaultDark,
+    href: '/cases/vaia',
+  },
+  {
+    slug: 'anyway',
+    tags: ['Web App', 'Habit Tracker', 'Pet Project'],
+    title: 'From 0 to 1: A habit tracker designed to sustain momentum through setbacks and reflection',
+    defaultImg: anywayDefaultDark,
+    href: null,
   },
 ];
 ---
@@ -32,36 +55,42 @@ const works = [
     <h2 id="works-heading" class="works__heading text-h2">Selected Works</h2>
 
     <ul class="works__cards">
-      {works.map((work) => (
-        <li class="works__card-item">
-          {/* data-astro-reload forces a full page load into the case (not a
-              client-side View Transition). The Solution after-videos use
-              `autoplay`, which only fires on a real page load — after a
-              client-side nav the swapped-in <video> stays paused/blank in some
-              browsers. A full load makes every case behave like a direct visit. */}
-          <a href={`/cases/${work.slug}`} class="works__card" data-astro-reload aria-label={`Open ${work.slug} case study`}>
-            <div class="works__card-inner">
-              <div class="works__tags-title">
-                <ul class="works__tags" aria-label="Project metadata">
-                  {work.tags.map((tag) => <li class="works__tag text-caption-mono">{tag}</li>)}
-                </ul>
-                <h3 class="works__card-title text-h4-medium">{work.title}</h3>
-              </div>
+      {works.map((work) => {
+        // Clickable cases render as <a> (full page load via data-astro-reload —
+        // the Solution after-videos use autoplay, which only fires on a real
+        // navigation, so a client-side View Transition would leave them blank).
+        // The "coming soon" card has no href → it renders as a non-interactive
+        // <div>: no link, no pointer cursor, but the same hover zoom.
+        const Tag = work.href ? 'a' : 'div';
+        const linkProps = work.href
+          ? { href: work.href, 'data-astro-reload': true, 'aria-label': `Open ${work.slug} case study` }
+          : {};
+        return (
+          <li class="works__card-item">
+            <Tag class:list={['works__card', { 'works__card--static': !work.href }]} {...linkProps}>
+              <div class="works__card-inner">
+                <div class="works__tags-title">
+                  <ul class="works__tags" aria-label="Project metadata">
+                    {work.tags.map((tag) => <li class="works__tag text-caption-mono">{tag}</li>)}
+                  </ul>
+                  <h3 class="works__card-title text-h4-medium">{work.title}</h3>
+                </div>
 
-              <div class="works__image">
-                <Image
-                  src={work.defaultImg}
-                  alt=""
-                  width={1212}
-                  height={784}
-                  quality={95}
-                  class="works__image-img"
-                />
+                <div class="works__image">
+                  <Image
+                    src={work.defaultImg}
+                    alt=""
+                    width={1212}
+                    height={784}
+                    quality={95}
+                    class="works__image-img"
+                  />
+                </div>
               </div>
-            </div>
-          </a>
-        </li>
-      ))}
+            </Tag>
+          </li>
+        );
+      })}
     </ul>
   </div>
 </section>
@@ -146,6 +175,11 @@ const works = [
     .works__card {
       height: auto; /* let mobile cards size to content */
     }
+  }
+
+  /* "Coming soon" card (Anyway) is non-interactive — no pointer cursor. */
+  .works__card--static {
+    cursor: default;
   }
 
   .works__card-inner {
