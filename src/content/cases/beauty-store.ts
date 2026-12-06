@@ -21,6 +21,8 @@ import noResultsBefore from '../../assets/projects/cases/beauty-store/problems/n
 import noResultsAfter from '../../assets/projects/cases/beauty-store/problems/no-results-after.png';
 // Mobile — baked before/after board (two phones, BEFORE/AFTER labels + markers)
 import mobileBeforeAfter from '../../assets/projects/cases/beauty-store/mobile-before-after.png';
+// Next-project card preview (Beauty Store → Vaia), small Works-style landscape
+import vaiaPreview from '../../assets/projects/vaia-small-dark-v2.png';
 
 /**
  * Beauty Store case data.
@@ -187,6 +189,25 @@ export interface BeautyMobile {
   hypothesis: string;
 }
 
+/**
+ * The Summary section ("What I learned"). In this Figma variant the "Approach"
+ * recap paragraph and the "Improvements" bullets are hidden, so the rendered
+ * block is just the header + a numbered "what I learned" list.
+ */
+export interface BeautySummary {
+  headline: string; // "What I learned"
+  learned: string[];
+}
+
+/** The closing "Keep reading" card — links to the next case (Vaia). */
+export interface BeautyNextCard {
+  slug: string;
+  tags: string[];
+  headline: string;
+  image: ImageMetadata;
+  imageAlt: string;
+}
+
 export interface BeautyStoreCase {
   slug: 'beauty-store';
   title: string;
@@ -198,6 +219,8 @@ export interface BeautyStoreCase {
   competitors: BeautyCompetitors;
   problemsSolutions: BeautyProblemSolution[];
   mobile: BeautyMobile;
+  summary: BeautySummary;
+  nextCard: BeautyNextCard;
 }
 
 const beautyStore: BeautyStoreCase = {
@@ -697,6 +720,24 @@ const beautyStore: BeautyStoreCase = {
     hypothesisNumber: 6,
     hypothesis:
       'If the field is always at hand and suggestions fit above the keyboard, more mobile searches will start from a suggestion. Metric: share of mobile searches where users pick a suggestion instead of typing the whole query.',
+  },
+
+  summary: {
+    headline: 'What I learned',
+    learned: [
+      'Different research methods answer different questions. Best practices told me what good search looks like, but only checking real stores showed what this market needs, like search that works for bilingual users.',
+      'Search is one flow with many edge cases, not just a field. A typo, a query in another language or zero results each changes what users see next, so I designed every state of the flow together.',
+      "I didn't have access to post-launch data, so for this case study I paired each solution with a hypothesis and the metric I'd use to check it.",
+    ],
+  },
+
+  nextCard: {
+    slug: 'vaia',
+    tags: ['Mobile App', 'Language Learning', 'Redesign Concept'],
+    headline:
+      'Bringing structure and confidence to speaking practice through proven learning patterns',
+    image: vaiaPreview,
+    imageAlt: 'Vaia case study preview: a language-learning speaking-practice app on a phone.',
   },
 };
 

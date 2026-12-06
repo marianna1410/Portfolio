@@ -1,0 +1,66 @@
+---
+/**
+ * CaseBeautySummary.astro — the "What I learned" summary (Beauty Store,
+ * Figma 1237:9776).
+ *
+ *   [SUMMARY] light tag + headline (h3 32 Medium)   ← CaseSectionHeader
+ *   ↕32px
+ *   Numbered "what I learned" list (18 grey, decimal)
+ *
+ * In this Figma variant the "Approach" recap paragraph and the "Improvements"
+ * bullet list are hidden, so — unlike the shared CaseSummary used by
+ * Lucida/Vaia — this block is just the header plus one ordered list.
+ */
+import CaseSectionHeader from './CaseSectionHeader.astro';
+import type { BeautySummary } from '../../content/cases/beauty-store';
+
+interface Props {
+  summary: BeautySummary;
+}
+
+const { summary } = Astro.props;
+---
+
+<section class="case-beauty-summary" id="summary">
+  <CaseSectionHeader
+    caption="SUMMARY"
+    headline={summary.headline}
+    as="h2"
+    size="h3"
+    captionTone="muted"
+  />
+
+  <ol class="cbs-list">
+    {summary.learned.map((item) => (
+      <li class="cbs-item">{item}</li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .case-beauty-summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-3xl); /* 32px between the header and the list (Figma) */
+    width: 100%;
+  }
+
+  .cbs-list {
+    margin: 0;
+    padding-left: 27px; /* matches the Problem/Solution/Approach marker indent */
+    list-style-type: decimal;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-sm); /* 8px between items */
+    color: var(--color-text-grey-muted);
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-body-large); /* 18 */
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-wide);
+  }
+
+  .cbs-item::marker {
+    color: var(--color-text-grey-muted);
+  }
+</style>
