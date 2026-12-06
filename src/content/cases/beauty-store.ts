@@ -19,6 +19,8 @@ import resultsBefore from '../../assets/projects/cases/beauty-store/problems/res
 import resultsAfter from '../../assets/projects/cases/beauty-store/problems/results-after.png';
 import noResultsBefore from '../../assets/projects/cases/beauty-store/problems/no-results-before.png';
 import noResultsAfter from '../../assets/projects/cases/beauty-store/problems/no-results-after.png';
+// Mobile — baked before/after board (two phones, BEFORE/AFTER labels + markers)
+import mobileBeforeAfter from '../../assets/projects/cases/beauty-store/mobile-before-after.png';
 
 /**
  * Beauty Store case data.
@@ -162,6 +164,29 @@ export interface BeautyProblemSolution {
   solution: BeautySolution;
 }
 
+/**
+ * The Mobile section — a single combined block (not a Problem/Solution pair):
+ * a light MOBILE tag, an intro paragraph, two labelled lists stacked
+ * (what was wrong → what changed), one baked before/after phone board, then a
+ * "Why" rail-highlight and the closing hypothesis, like a Solution block.
+ */
+export interface BeautyMobile {
+  headline: string;
+  /** Intro paragraph (muted body). */
+  body: string;
+  wrongLabel: string; // "What was wrong on the old site" (black bold, no colon)
+  wrong: string[];
+  changedLabel: string; // "What changed"
+  changed: string[];
+  image: ImageMetadata; // baked before/after phone board
+  imageAlt: string;
+  caption: string; // figure caption under the board
+  why: string;
+  /** Hypothesis number shown in the mono caption ({HYPOTHESIS N}). */
+  hypothesisNumber: number;
+  hypothesis: string;
+}
+
 export interface BeautyStoreCase {
   slug: 'beauty-store';
   title: string;
@@ -172,6 +197,7 @@ export interface BeautyStoreCase {
   audit: BeautyAudit;
   competitors: BeautyCompetitors;
   problemsSolutions: BeautyProblemSolution[];
+  mobile: BeautyMobile;
 }
 
 const beautyStore: BeautyStoreCase = {
@@ -647,6 +673,31 @@ const beautyStore: BeautyStoreCase = {
       },
     },
   ],
+
+  mobile: {
+    headline: 'Search on a small screen',
+    body: "Search had to work just as well on phones, where it's harder: the field is often hidden, and suggestions are squeezed between the field and the keyboard. I designed mobile search around these limits instead of shrinking the desktop version.",
+    wrongLabel: 'What was wrong on the old site',
+    wrong: [
+      'Search was hidden behind an icon among four other round buttons: users had to tap the icon, then the field, before they could type a query.',
+      'There was no search button and no clear button, so users had to rely on the keyboard to send a query and erase a long one character by character.',
+      'Product cards in suggestions took up the whole screen, and brands sat at the very bottom, hidden behind the keyboard.',
+    ],
+    changedLabel: 'What changed',
+    changed: [
+      'The search field is always visible and stays pinned while scrolling, so one tap is enough to start typing.',
+      'The field has a search button and a clear (×) button, so users can send a query without looking for the keyboard key and erase a long one in one tap.',
+      'Suggestions fit above the keyboard: 4–8 items grouped under headings. Text queries come first, then brands, categories and products in order of how closely they match the query.',
+    ],
+    image: mobileBeforeAfter,
+    imageAlt:
+      'Before and after on a phone. Old: search hidden behind an icon among round buttons, and suggestions that jump straight to full-width product cards. New: a pinned search field with a clear (×) and a search button, and text suggestions grouped under headings above the keyboard.',
+    caption: 'Before and after: the search field and suggestions while typing on a phone.',
+    why: 'Baymard: in a large catalog, the search field should stay visible rather than hide behind an icon; on mobile, users reach for a button next to the field rather than the keyboard key (21% of mobile sites lack one, 2021); and 4–8 suggestions should fit on the screen.',
+    hypothesisNumber: 6,
+    hypothesis:
+      'If the field is always at hand and suggestions fit above the keyboard, more mobile searches will start from a suggestion. Metric: share of mobile searches where users pick a suggestion instead of typing the whole query.',
+  },
 };
 
 export default beautyStore;

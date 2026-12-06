@@ -19,10 +19,11 @@ import CaseApproach from '../../components/case/CaseApproach.astro';
 import CaseAudit from '../../components/case/CaseAudit.astro';
 import CaseCompetitors from '../../components/case/CaseCompetitors.astro';
 import CaseBeautyProblems from '../../components/case/CaseBeautyProblems.astro';
+import CaseBeautyMobile from '../../components/case/CaseBeautyMobile.astro';
 
 import data from '../../content/cases/beauty-store';
 
-const { hero, overview, approach, audit, competitors, problemsSolutions } = data;
+const { hero, overview, approach, audit, competitors, problemsSolutions, mobile } = data;
 
 // TOC entries for this case (section ids must match the rendered anchors).
 const tocItems = [
@@ -67,6 +68,10 @@ const tocItems = [
   <CaseDivider />
 
   <CaseBeautyProblems items={problemsSolutions} />
+
+  <CaseDivider />
+
+  <CaseBeautyMobile mobile={mobile} />
 
   <CaseDivider />
 </CaseLayout>

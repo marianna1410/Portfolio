@@ -1,0 +1,230 @@
+---
+/**
+ * CaseBeautyMobile.astro — the "Mobile" section (Beauty Store, Figma 1238:55006).
+ *
+ *   [MOBILE] light tag + headline (h3 32 Medium)            ← CaseSectionHeader
+ *   ↕16px  Intro body (18 regular, grey)
+ *   ↕16px  "What was wrong on the old site" (18 Bold black) ↕16px numbered list
+ *   ↕16px  "What changed" (18 Bold black)                   ↕16px numbered list
+ *   ↕32px  Before/after phone board (baked PNG)             ↕16px figure caption
+ *   ↕32px  "Why:" (20 SemiBold) ↕16px rail-highlight (grey rail + body)
+ *   ↕32px  {HYPOTHESIS 6} caption ↕12px hypothesis body
+ *
+ * Unlike the Problem/Solution pairs, Mobile is ONE combined block: a single
+ * light MOBILE tag, an intro paragraph and two labelled lists stacked
+ * (wrong → changed). Its lower half (board, Why, hypothesis) mirrors
+ * CaseBeautySolution. Labels here are black with no colon (per Figma), vs the
+ * grey "What was wrong:" / "What changed:" labels in the Problem/Solution blocks.
+ */
+import { Image } from 'astro:assets';
+import CaseSectionHeader from './CaseSectionHeader.astro';
+import type { BeautyMobile } from '../../content/cases/beauty-store';
+
+interface Props {
+  mobile: BeautyMobile;
+}
+
+const { mobile } = Astro.props;
+---
+
+<section class="case-mobile" id="mobile">
+  <div class="cm-text">
+    <CaseSectionHeader caption="MOBILE" headline={mobile.headline} as="h2" />
+    <p class="cm-body">{mobile.body}</p>
+
+    <div class="cm-block">
+      <p class="cm-label">{mobile.wrongLabel}</p>
+      <ol class="cm-list">
+        {mobile.wrong.map((item) => (
+          <li class="cm-item">{item}</li>
+        ))}
+      </ol>
+    </div>
+
+    <div class="cm-block">
+      <p class="cm-label">{mobile.changedLabel}</p>
+      <ol class="cm-list">
+        {mobile.changed.map((item) => (
+          <li class="cm-item">{item}</li>
+        ))}
+      </ol>
+    </div>
+  </div>
+
+  <figure class="cm-figure">
+    <div class="cm-board">
+      <Image src={mobile.image} alt={mobile.imageAlt} quality={90} class="cm-board-img" />
+    </div>
+    <figcaption class="cm-caption">{mobile.caption}</figcaption>
+  </figure>
+
+  <div class="cm-why">
+    <h3 class="cm-why-heading">Why:</h3>
+    <div class="cm-highlight">
+      <span class="cm-rail" aria-hidden="true"></span>
+      <p class="cm-why-body">{mobile.why}</p>
+    </div>
+  </div>
+
+  <div class="cm-hypothesis">
+    <p class="cm-hypothesis-caption text-caption-mono">{`{HYPOTHESIS ${mobile.hypothesisNumber}}`}</p>
+    <p class="cm-hypothesis-text">{mobile.hypothesis}</p>
+  </div>
+</section>
+
+<style>
+  .case-mobile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-3xl); /* 32px between the text, board, Why and hypothesis */
+    width: 100%;
+  }
+
+  /* ── Text block (tag + headline + body + two labelled lists) ─────────── */
+  .cm-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-lg); /* 16px uniform (matches Figma positions) */
+  }
+
+  .cm-body {
+    margin: 0;
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-body-large); /* 18 */
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-text-grey-muted);
+  }
+
+  .cm-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-lg); /* 16px between the label and its list */
+  }
+
+  .cm-label {
+    margin: 0;
+    font-family: var(--font-family-body);
+    font-weight: 700; /* Inter Tight Bold per Figma */
+    font-size: var(--font-size-body-large); /* 18 */
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-text-black); /* black (no colon), unlike grey Problem/Solution labels */
+  }
+
+  .cm-list {
+    margin: 0;
+    padding-left: 27px; /* matches the Problem/Solution marker indent */
+    list-style: decimal;
+    color: var(--color-text-grey-muted);
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-body-large); /* 18 */
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-wide);
+  }
+
+  .cm-item + .cm-item {
+    margin-top: var(--space-stack-sm); /* 8px between items */
+  }
+
+  /* ── Before/after board + caption ────────────────────────────────────── */
+  .cm-figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-lg); /* 16px between the board and its caption */
+    width: 100%;
+  }
+
+  .cm-board {
+    width: 100%;
+    border-radius: var(--radius-l); /* 12px — the grey panel is baked, square corners */
+    overflow: hidden;
+    background-color: var(--color-bg-light-grey);
+  }
+
+  .cm-board-img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .cm-caption {
+    margin: 0;
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-body-large); /* 18 */
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-text-grey-muted);
+  }
+
+  /* ── "Why:" rail-highlight (mirrors CaseBeautySolution) ──────────────── */
+  .cm-why {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-lg); /* 16px */
+  }
+
+  .cm-why-heading {
+    margin: 0;
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-headline); /* 20 */
+    line-height: var(--line-height-tight);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-text-black);
+  }
+
+  .cm-highlight {
+    display: flex;
+    gap: var(--space-inline-lg); /* 16px between rail and body */
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .cm-rail {
+    width: 4px;
+    flex-shrink: 0;
+    align-self: stretch;
+    background: var(--color-bg-grey-muted); /* #E5E5E5 */
+    border-radius: var(--radius-pill);
+  }
+
+  .cm-why-body {
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-body-large); /* 18 */
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-text-grey-muted);
+  }
+
+  /* ── Hypothesis (mirrors CaseBeautySolution) ─────────────────────────── */
+  .cm-hypothesis {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-md); /* 12px */
+    width: 100%;
+  }
+
+  .cm-hypothesis-caption {
+    margin: 0;
+    color: var(--color-text-grey-muted);
+  }
+
+  .cm-hypothesis-text {
+    margin: 0;
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-body-large); /* 18 */
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-text-grey-muted);
+  }
+</style>
