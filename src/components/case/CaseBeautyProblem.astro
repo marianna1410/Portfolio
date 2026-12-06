@@ -1,0 +1,123 @@
+---
+/**
+ * CaseBeautyProblem.astro — one "Problem N" block (Beauty Store
+ * Problems & Solutions, Figma 1237:9598 → Problem N).
+ *
+ *   [PROBLEM N] red tag + headline (h3 32 Medium)   ← CaseSectionHeader
+ *   ↕ 16px (inside the text group)
+ *   "What was wrong:" (18 Bold grey)
+ *   ↕ 8px
+ *   Numbered list (18 grey, list-decimal)
+ *   ↕ 32px
+ *   Before board visual(s) — wide PNG(s) with numbered markers baked in
+ *
+ * Beauty Store problems use wide, self-contained board images (no 424px
+ * before/after columns, no video) so this is a bespoke block rather than the
+ * shared CaseProblem used by Lucida/Vaia.
+ */
+import { Image } from 'astro:assets';
+import CaseSectionHeader from './CaseSectionHeader.astro';
+import type { BeautyProblem } from '../../content/cases/beauty-store';
+
+interface Props {
+  problem: BeautyProblem;
+}
+
+const { problem } = Astro.props;
+---
+
+<article class="bp-problem">
+  <div class="bp-problem__text">
+    <CaseSectionHeader
+      caption={`PROBLEM ${problem.number}`}
+      headline={problem.headline}
+      as="h2"
+      size="h3"
+      captionTone="error"
+    />
+    <div class="bp-problem__changes">
+      <p class="bp-problem__label">What was wrong:</p>
+      <ol class="bp-problem__list">
+        {problem.wrong.map((item) => (
+          <li class="bp-problem__item">{item}</li>
+        ))}
+      </ol>
+    </div>
+  </div>
+
+  <div class="bp-problem__media">
+    {problem.images.map((img) => (
+      <div class="bp-problem__board">
+        <Image src={img.image} alt={img.alt} quality={90} class="bp-problem__board-img" />
+      </div>
+    ))}
+  </div>
+</article>
+
+<style>
+  .bp-problem {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-3xl); /* 32px between the text block and the visual */
+    width: 100%;
+  }
+
+  .bp-problem__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-lg); /* 16px between the header and the list block */
+  }
+
+  .bp-problem__changes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-sm); /* 8px between the label and the list */
+  }
+
+  .bp-problem__label {
+    margin: 0;
+    font-family: var(--font-family-body);
+    font-weight: 700; /* Inter Tight Bold per Figma */
+    font-size: var(--font-size-body-large); /* 18 */
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-text-grey-muted);
+  }
+
+  .bp-problem__list {
+    margin: 0;
+    padding-left: 27px; /* matches Figma ms-[27px] marker indent */
+    list-style: decimal;
+    color: var(--color-text-grey-muted);
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-body-large); /* 18 */
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-wide);
+  }
+
+  .bp-problem__item + .bp-problem__item {
+    margin-top: var(--space-stack-sm); /* 8px between items */
+  }
+
+  /* ── Board visual(s) ─────────────────────────────────────────────────── */
+  .bp-problem__media {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-lg); /* 16px between stacked boards (multi-state) */
+    width: 100%;
+  }
+
+  .bp-problem__board {
+    width: 100%;
+    border-radius: var(--radius-l); /* 12px */
+    overflow: hidden;
+    background-color: var(--color-bg-light-grey);
+  }
+
+  .bp-problem__board-img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+</style>

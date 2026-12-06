@@ -6,6 +6,19 @@ import heroImage from '../../assets/projects/cases/beauty-store/hero.png';
 import approachImage from '../../assets/projects/cases/beauty-store/approach-stages.png';
 // Competitors
 import competitorsBoard from '../../assets/projects/cases/beauty-store/competitors-board.png';
+// Problems & Solutions — board visuals (before/after, numbered markers baked in)
+import fieldBefore from '../../assets/projects/cases/beauty-store/problems/field-before.png';
+import fieldAfter from '../../assets/projects/cases/beauty-store/problems/field-after.png';
+import suggestionsBeforeTap from '../../assets/projects/cases/beauty-store/problems/suggestions-before-tap.png';
+import suggestionsBeforeTyped from '../../assets/projects/cases/beauty-store/problems/suggestions-before-typed.png';
+import suggestionsAfterTap from '../../assets/projects/cases/beauty-store/problems/suggestions-after-tap.png';
+import suggestionsAfterTyped from '../../assets/projects/cases/beauty-store/problems/suggestions-after-typed.png';
+import typosBefore from '../../assets/projects/cases/beauty-store/problems/typos-before.png';
+import typosAfter from '../../assets/projects/cases/beauty-store/problems/typos-after.png';
+import resultsBefore from '../../assets/projects/cases/beauty-store/problems/results-before.png';
+import resultsAfter from '../../assets/projects/cases/beauty-store/problems/results-after.png';
+import noResultsBefore from '../../assets/projects/cases/beauty-store/problems/no-results-before.png';
+import noResultsAfter from '../../assets/projects/cases/beauty-store/problems/no-results-after.png';
 
 /**
  * Beauty Store case data.
@@ -118,6 +131,37 @@ export interface BeautyCompetitors {
   takeaways: { heading: string; items: string[] };
 }
 
+/** One before/after board image (markers baked into the PNG). */
+export interface BeautyBoardImage {
+  image: ImageMetadata;
+  alt: string;
+}
+
+/** A "Problem N" block: red tag, headline, "What was wrong" list, before board(s). */
+export interface BeautyProblem {
+  number: number;
+  headline: string;
+  wrong: string[];
+  images: BeautyBoardImage[];
+}
+
+/** A "Solution N" block: green tag, headline, "What changed" list, after board(s), Why + hypothesis. */
+export interface BeautySolution {
+  number: number;
+  headline: string;
+  changed: string[];
+  images: BeautyBoardImage[];
+  /** "Why:" grounding paragraph (rail-highlight, usually a Baymard finding). */
+  why: string;
+  /** {HYPOTHESIS N} body — the testable hypothesis + its metric. */
+  hypothesis: string;
+}
+
+export interface BeautyProblemSolution {
+  problem: BeautyProblem;
+  solution: BeautySolution;
+}
+
 export interface BeautyStoreCase {
   slug: 'beauty-store';
   title: string;
@@ -127,6 +171,7 @@ export interface BeautyStoreCase {
   approach: BeautyApproach;
   audit: BeautyAudit;
   competitors: BeautyCompetitors;
+  problemsSolutions: BeautyProblemSolution[];
 }
 
 const beautyStore: BeautyStoreCase = {
@@ -414,6 +459,194 @@ const beautyStore: BeautyStoreCase = {
       ],
     },
   },
+
+  problemsSolutions: [
+    {
+      problem: {
+        number: 1,
+        headline: "A field that didn't invite a search",
+        wrong: [
+          "Search was a small, pale field among a promo bar, a row of tabs and round buttons, so it didn't stand out as the main action.",
+          'The placeholder said only "Search" and didn\'t hint at what users could look for.',
+          'There was no search button where users expect it. Without it, some hesitate before sending a query, which slows them down, especially when they refine it.',
+          'There was no clear (×) button, so a long query had to be deleted character by character.',
+        ],
+        images: [
+          {
+            image: fieldBefore,
+            alt: 'The old header: a small, pale search field crowded by a promo bar, a row of tabs and round icon buttons, with no search or clear button — annotated 1–4.',
+          },
+        ],
+      },
+      solution: {
+        number: 1,
+        headline: 'A search field that stands out and explains itself',
+        changed: [
+          'Search became one of the main elements of the header. The language switcher and secondary links moved to the utility navigation at the top, so they no longer compete with search.',
+          'The placeholder now names what users can search for, so they see what kinds of queries will work.',
+          'A Search button now sits to the right of the field, where users expect it: a query takes one click to send.',
+          'A clear (×) button appears as soon as the user starts typing, so a long query can be erased in one click.',
+        ],
+        images: [
+          {
+            image: fieldAfter,
+            alt: 'The redesigned header: a wide, prominent search field with a descriptive placeholder, a Search button on the right and a clear (×) button — annotated 1–4.',
+          },
+        ],
+        why: 'Baymard: users read the prominence of the search field as a sign of how strongly the site recommends search, and in testing they chose search much more often on sites with a very prominent field. Field design, placeholder text and buttons also set expectations and steer users toward better queries.',
+        hypothesis:
+          'If the search field stands out in the header and shows what users can search for, more visitors will start with search. Metric: share of sessions that use search.',
+      },
+    },
+
+    {
+      problem: {
+        number: 2,
+        headline: "Suggestions didn't help users get started",
+        wrong: [
+          'Tapping the search field showed nothing: returning users had to retype past searches, and new ones got no hint where to start.',
+          'Suggestions jumped straight to product cards, with no text suggestions to help finish or narrow the query.',
+          'The letters the user had already typed were highlighted instead of the part the suggestion added, so suggestions were hard to tell apart at a glance.',
+        ],
+        images: [
+          {
+            image: suggestionsBeforeTap,
+            alt: 'The old search, field just tapped: a blank panel with no recent or popular searches to start from.',
+          },
+          {
+            image: suggestionsBeforeTyped,
+            alt: 'The old search while typing: suggestions jump straight to product cards and highlight the letters already typed rather than the completed part.',
+          },
+        ],
+      },
+      solution: {
+        number: 2,
+        headline: 'Suggestions that do half the typing',
+        changed: [
+          'As soon as the field is tapped, it shows recent searches and popular categories.',
+          'As users type, text suggestions complete the query, the matching brand or category appears next to them, and product cards follow below. Users can finish the query in one tap or go straight to what they need.',
+          "The part the user hasn't typed yet is highlighted, so it's easy to see how each suggestion completes the query.",
+        ],
+        images: [
+          {
+            image: suggestionsAfterTap,
+            alt: 'The redesigned search, field just tapped: recent searches and popular categories give users a starting point.',
+          },
+          {
+            image: suggestionsAfterTyped,
+            alt: 'The redesigned search while typing: text suggestions complete the query with the untyped part highlighted, a matching brand, and product cards below.',
+          },
+        ],
+        why: "Baymard: the real value of autocomplete is in guiding users toward better queries. Good suggestions show what kinds of queries to use, teach the right product terms and help avoid typos. Suggestions should emphasize the part the user hasn't typed yet, not repeat the letters already entered.",
+        hypothesis:
+          'If suggestions complete the query as users type and appear from the first tap, more searches will start from a suggestion. Metric: share of searches where users pick a suggestion instead of typing the whole query.',
+      },
+    },
+
+    {
+      problem: {
+        number: 3,
+        headline: 'A typo or a language mix-up meant zero results',
+        wrong: [
+          'A query with one typo, like "elin brow tint", returned zero results, even though the store had these products, so a single wrong letter led to a dead end.',
+          'A query in russian instead of Ukrainian, or the other way round, returned zero results too, so users could decide the store didn\'t sell the product.',
+        ],
+        images: [
+          {
+            image: typosBefore,
+            alt: 'The old search: the misspelled query "elin brow tint" returns a "No products found" dead end.',
+          },
+        ],
+      },
+      solution: {
+        number: 3,
+        headline: 'Search that forgives typos and language mix-ups',
+        changed: [
+          'Close misspellings still find the product in suggestions and results: "elin brow tint" shows Elan brow tints, so one wrong letter no longer ends the search.',
+          'Queries in russian and Ukrainian lead to the same products, so users find what they need in either language.',
+        ],
+        images: [
+          {
+            image: typosAfter,
+            alt: 'The redesigned search: the misspelled query "elin brow tint" still surfaces Elan brow tint suggestions and matching products.',
+          },
+        ],
+        why: "Baymard: search should handle misspellings and alternate or localized product names. 69% of sites don't offer relevant autocomplete suggestions for slightly misspelled queries (2021), and some users who get no help decide the site's search is poor and leave.",
+        hypothesis:
+          'If search tolerates typos and language mix-ups, fewer searches will end with zero results. Metric: share of zero-result searches.',
+      },
+    },
+
+    {
+      problem: {
+        number: 4,
+        headline: 'Results without context',
+        wrong: [
+          'The query disappeared from the field, so to refine a search users had to type it again from scratch.',
+          'The heading said only "Search results", without the query.',
+          "The number of results wasn't shown.",
+        ],
+        images: [
+          {
+            image: resultsBefore,
+            alt: 'The old results page: a generic "Search results" heading, no query in the field and no result count.',
+          },
+        ],
+      },
+      solution: {
+        number: 4,
+        headline: 'Results that show what was searched',
+        changed: [
+          'The query stays in the field, so users can refine it by adding or removing a word.',
+          'The heading repeats the query, Results for "elan brow tint", so users see at a glance what they searched for.',
+          'The number of results sits next to the heading, so users can tell at once whether to narrow the search.',
+        ],
+        images: [
+          {
+            image: resultsAfter,
+            alt: 'The redesigned results page: the query stays in the field, the heading reads Results for "elan brow tint" and the result count sits beside it.',
+          },
+        ],
+        why: "Baymard: in testing, users refined their queries 2.2 times on average, often by adding or removing a word, and a cleared field forces them to retype; 37% of sites don't keep the query (2021). The query should also appear on the results page, for example in the heading, to make it clear where the results came from.",
+        hypothesis:
+          'If the query stays in the field and on the page, more users will refine their search instead of leaving. Metric: exit rate from the search results page.',
+      },
+    },
+
+    {
+      problem: {
+        number: 5,
+        headline: 'A no-results page with one way out',
+        wrong: [
+          'The message said only "No products found", without the query or a hint on how to fix it.',
+          'The only way out was a "Go to catalog" button, so users had to start browsing from scratch, or they left.',
+        ],
+        images: [
+          {
+            image: noResultsBefore,
+            alt: 'The old no-results page: a bare "No products found" message with only a "Go to catalog" button.',
+          },
+        ],
+      },
+      solution: {
+        number: 5,
+        headline: 'A no-results page that keeps users moving',
+        changed: [
+          'The message repeats the query and gives tips on how to rephrase it.',
+          'Categories and recently viewed products give users a next step right on the page.',
+        ],
+        images: [
+          {
+            image: noResultsAfter,
+            alt: 'The redesigned no-results page: the query is repeated with rephrasing tips, plus category links and recently viewed products as next steps.',
+          },
+        ],
+        why: 'Baymard: nearly half of e-commerce sites give users no effective way to recover from a search with no results. The page should offer next steps such as related categories and products the user viewed earlier; spelling tips alone are not enough.',
+        hypothesis:
+          'If the no-results page offers next steps, fewer users will leave after an empty search. Metric: exit rate from the no-results page.',
+      },
+    },
+  ],
 };
 
 export default beautyStore;

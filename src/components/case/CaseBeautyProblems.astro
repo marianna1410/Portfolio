@@ -1,0 +1,43 @@
+---
+/**
+ * CaseBeautyProblems.astro — the "Problems & Solutions" section wrapper
+ * (Beauty Store, Figma 1237:9598).
+ *
+ * A flat vertical stack of Problem / Solution blocks at a uniform 64px gap
+ * (Figma): Problem 1, Solution 1, Problem 2, Solution 2, … The red/green tags
+ * carry the pairing, so no dividers sit between the blocks.
+ */
+import CaseBeautyProblem from './CaseBeautyProblem.astro';
+import CaseBeautySolution from './CaseBeautySolution.astro';
+import type { BeautyProblemSolution } from '../../content/cases/beauty-store';
+
+interface Props {
+  items: BeautyProblemSolution[];
+}
+
+const { items } = Astro.props;
+---
+
+<section class="case-problems" id="problems">
+  {items.map((pair) => (
+    <Fragment>
+      <CaseBeautyProblem problem={pair.problem} />
+      <CaseBeautySolution solution={pair.solution} />
+    </Fragment>
+  ))}
+</section>
+
+<style>
+  .case-problems {
+    display: flex;
+    flex-direction: column;
+    gap: 64px; /* Figma: uniform 64px between every problem/solution block */
+    width: 100%;
+  }
+
+  @media (max-width: 767px) {
+    .case-problems {
+      gap: 48px;
+    }
+  }
+</style>

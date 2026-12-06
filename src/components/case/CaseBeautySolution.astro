@@ -1,0 +1,206 @@
+---
+/**
+ * CaseBeautySolution.astro — one "Solution N" block (Beauty Store
+ * Problems & Solutions, Figma 1237:9598 → Solution N).
+ *
+ *   [SOLUTION N] green tag + headline (h3 32 Medium)   ← CaseSectionHeader
+ *   ↕ 16px
+ *   "What changed:" (18 Bold grey)
+ *   ↕ 8px
+ *   Numbered list (18 grey, list-decimal)
+ *   ↕ 32px
+ *   After board visual(s)
+ *   ↕ 32px
+ *   "Why:" (20 SemiBold) ↕16px rail-highlight (grey rail + body)
+ *   ↕ 32px
+ *   {HYPOTHESIS N} caption ↕12px hypothesis body
+ *
+ * The "Why" highlight is the rail+body variant (no italic quote box), per
+ * Figma "Highlight · Why".
+ */
+import { Image } from 'astro:assets';
+import CaseSectionHeader from './CaseSectionHeader.astro';
+import type { BeautySolution } from '../../content/cases/beauty-store';
+
+interface Props {
+  solution: BeautySolution;
+}
+
+const { solution } = Astro.props;
+---
+
+<article class="bp-solution">
+  <div class="bp-solution__text">
+    <CaseSectionHeader
+      caption={`SOLUTION ${solution.number}`}
+      headline={solution.headline}
+      as="h2"
+      size="h3"
+      captionTone="success"
+    />
+    <div class="bp-solution__changes">
+      <p class="bp-solution__label">What changed:</p>
+      <ol class="bp-solution__list">
+        {solution.changed.map((item) => (
+          <li class="bp-solution__item">{item}</li>
+        ))}
+      </ol>
+    </div>
+  </div>
+
+  <div class="bp-solution__media">
+    {solution.images.map((img) => (
+      <div class="bp-solution__board">
+        <Image src={img.image} alt={img.alt} quality={90} class="bp-solution__board-img" />
+      </div>
+    ))}
+  </div>
+
+  <div class="bp-solution__why">
+    <h3 class="bp-solution__why-heading">Why:</h3>
+    <div class="bp-solution__highlight">
+      <span class="bp-solution__rail" aria-hidden="true"></span>
+      <p class="bp-solution__why-body">{solution.why}</p>
+    </div>
+  </div>
+
+  <div class="bp-solution__hypothesis">
+    <p class="bp-solution__hypothesis-caption text-caption-mono">{`{HYPOTHESIS ${solution.number}}`}</p>
+    <p class="bp-solution__hypothesis-text">{solution.hypothesis}</p>
+  </div>
+</article>
+
+<style>
+  .bp-solution {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-3xl); /* 32px between chunks */
+    width: 100%;
+  }
+
+  .bp-solution__text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-lg); /* 16px */
+  }
+
+  .bp-solution__changes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-sm); /* 8px */
+  }
+
+  .bp-solution__label {
+    margin: 0;
+    font-family: var(--font-family-body);
+    font-weight: 700; /* Inter Tight Bold per Figma */
+    font-size: var(--font-size-body-large); /* 18 */
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-text-grey-muted);
+  }
+
+  .bp-solution__list {
+    margin: 0;
+    padding-left: 27px;
+    list-style: decimal;
+    color: var(--color-text-grey-muted);
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-body-large); /* 18 */
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-wide);
+  }
+
+  .bp-solution__item + .bp-solution__item {
+    margin-top: var(--space-stack-sm); /* 8px */
+  }
+
+  /* ── Board visual(s) ─────────────────────────────────────────────────── */
+  .bp-solution__media {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-lg); /* 16px between stacked boards */
+    width: 100%;
+  }
+
+  .bp-solution__board {
+    width: 100%;
+    border-radius: var(--radius-l); /* 12px */
+    overflow: hidden;
+    background-color: var(--color-bg-light-grey);
+  }
+
+  .bp-solution__board-img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  /* ── "Why:" rail-highlight ───────────────────────────────────────────── */
+  .bp-solution__why {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-lg); /* 16px between "Why:" and the highlight */
+  }
+
+  .bp-solution__why-heading {
+    margin: 0;
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-headline); /* 20 */
+    line-height: var(--line-height-tight);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-text-black);
+  }
+
+  .bp-solution__highlight {
+    display: flex;
+    gap: var(--space-inline-lg); /* 16px between rail and body */
+    align-items: stretch;
+    width: 100%;
+  }
+
+  .bp-solution__rail {
+    width: 4px;
+    flex-shrink: 0;
+    align-self: stretch;
+    background: var(--color-bg-grey-muted); /* #E5E5E5 */
+    border-radius: var(--radius-pill);
+  }
+
+  .bp-solution__why-body {
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-body-large); /* 18 */
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-text-grey-muted);
+  }
+
+  /* ── Hypothesis ──────────────────────────────────────────────────────── */
+  .bp-solution__hypothesis {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-md); /* 12px */
+    width: 100%;
+  }
+
+  .bp-solution__hypothesis-caption {
+    margin: 0;
+    color: var(--color-text-grey-muted);
+  }
+
+  .bp-solution__hypothesis-text {
+    margin: 0;
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-body-large); /* 18 */
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-text-grey-muted);
+  }
+</style>
