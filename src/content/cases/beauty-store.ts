@@ -4,6 +4,8 @@ import type { ImageMetadata } from 'astro';
 import heroImage from '../../assets/projects/cases/beauty-store/hero.png';
 // Approach
 import approachImage from '../../assets/projects/cases/beauty-store/approach-stages.png';
+// Competitors
+import competitorsBoard from '../../assets/projects/cases/beauty-store/competitors-board.png';
 
 /**
  * Beauty Store case data.
@@ -84,6 +86,38 @@ export interface BeautyAudit {
   groups: AuditGroup[];
 }
 
+/** One store's result in the Competitors rating table. */
+export interface CompetitorRow {
+  store: string;
+  /** Sub-label under the name: "Large retailer" / "Direct competitor" / … */
+  group: string;
+  /** Guidelines fully met (0–total). */
+  done: number;
+  /** Guidelines partly met (0 = none → no "+N partly" line). */
+  partly: number;
+  /** 'old' tints the old site's row (red track + red score). */
+  variant?: 'default' | 'old';
+}
+
+export interface BeautyCompetitors {
+  heading: string;
+  intro: string;
+  /** Baked board visual (dots + the two misspelled-query lens cards). */
+  boardImage: ImageMetadata;
+  boardAlt: string;
+  /** Figure caption: a bold lead ("Behind the scenes:") + the rest in muted grey. */
+  boardCaption: { lead: string; body: string };
+  table: {
+    title: string; // "Competitors vs. Baymard guidelines"
+    count: string; // chip beside the title ("17")
+    total: number; // guideline count — the bar/score denominator
+    columns: { store: string; bar: string; score: string };
+    rows: CompetitorRow[];
+    legend: { done: string; partly: string; notDone: string };
+  };
+  takeaways: { heading: string; items: string[] };
+}
+
 export interface BeautyStoreCase {
   slug: 'beauty-store';
   title: string;
@@ -92,6 +126,7 @@ export interface BeautyStoreCase {
   overview: BeautyOverview;
   approach: BeautyApproach;
   audit: BeautyAudit;
+  competitors: BeautyCompetitors;
 }
 
 const beautyStore: BeautyStoreCase = {
@@ -340,6 +375,44 @@ const beautyStore: BeautyStoreCase = {
         ],
       },
     ],
+  },
+  competitors: {
+    heading: 'How other stores handle search',
+    intro:
+      "I analyzed six other stores to see what customers in this niche already expect: three direct competitors selling professional beauty supplies and three large beauty retailers with mature search (EVA, Notino and MAKEUP). I checked each against the same 17 Baymard guidelines as the old site and noted extra features that the guidelines don't cover but that clearly help.",
+    boardImage: competitorsBoard,
+    boardAlt:
+      'A board comparing search across stores: a large retailer (EVA) and an anonymized direct competitor, each shown handling a misspelled query, with a reaction marker.',
+    boardCaption: {
+      lead: 'Behind the scenes:',
+      body: ' I searched each store the way customers do: by brand, by product type, by brand and product ("Elan brush"), by product and feature ("pink lipstick"), with typos, in the other language and with queries that return nothing.',
+    },
+    table: {
+      title: 'Competitors vs. Baymard guidelines',
+      count: '17',
+      total: 17,
+      columns: { store: 'Store', bar: 'Guidelines met', score: 'Score' },
+      rows: [
+        { store: 'EVA', group: 'Large retailer', done: 13, partly: 0 },
+        { store: 'Notino', group: 'Large retailer', done: 12, partly: 2 },
+        { store: 'MAKEUP', group: 'Large retailer', done: 5, partly: 5 },
+        { store: 'Competitor A', group: 'Direct competitor', done: 7, partly: 1 },
+        { store: 'Competitor B', group: 'Direct competitor', done: 6, partly: 1 },
+        { store: 'Competitor C', group: 'Direct competitor', done: 7, partly: 0 },
+        { store: 'Old site', group: 'Before the redesign', done: 2, partly: 0, variant: 'old' },
+      ],
+      legend: { done: 'Done', partly: 'Partly', notDone: 'Not done' },
+    },
+    takeaways: {
+      heading: 'Takeaways',
+      items: [
+        "The 2 strongest stores, EVA and Notino, met 13 and 12 of 17 guidelines, so these guidelines aren't just theory: mature stores already build on them.",
+        '5 of 6 competitors forgave a typo in a query, so customers already expect search to forgive mistakes.',
+        "5 of 6 competitors found products when the query was typed in russian instead of Ukrainian, while the old search returned nothing. Baymard doesn't cover this, but in a bilingual market it's a basic expectation, so I added it to the audit as my own finding.",
+        'All 3 large retailers suggested text queries as users typed, but none of the direct competitors did.',
+        'Of all 6 competitors, only Notino offered categories and bestsellers on its no-results page.',
+      ],
+    },
   },
 };
 

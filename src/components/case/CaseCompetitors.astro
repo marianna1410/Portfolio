@@ -1,0 +1,537 @@
+---
+/**
+ * CaseCompetitors.astro — "How other stores handle search" section
+ * (Beauty Store). Figma 1238:54276 "competitors".
+ *
+ *   [RESEARCH · COMPETITORS] caption + headline   ← CaseSectionHeader
+ *   ↕ 16px
+ *   Intro paragraph (18 #737373)
+ *   ↕ 48px
+ *   Board visual (baked PNG) + figure caption ("Behind the scenes: …")
+ *   ↕ 48px
+ *   Rating table (grey panel → white card; bars + scores) …
+ *   ↕ 20px
+ *   … Takeaways (20 SemiBold heading + numbered list)
+ *
+ * The rating table follows the project table contract: a real <table> with a
+ * <caption> and <th scope="col">; on mobile (≤767) each row becomes a card with
+ * its column labels restored. The score text ("13 / 17") — not the bar colour —
+ * carries the value, so the bar is aria-hidden and the table reads without
+ * relying on colour alone.
+ */
+import { Image } from 'astro:assets';
+import CaseSectionHeader from './CaseSectionHeader.astro';
+import type { BeautyCompetitors } from '../../content/cases/beauty-store';
+
+interface Props {
+  competitors: BeautyCompetitors;
+}
+
+const { competitors } = Astro.props;
+const { heading, intro, boardImage, boardAlt, boardCaption, table, takeaways } = competitors;
+const { total } = table;
+
+// Bar segment widths (data-driven percentages of the guideline total).
+const pct = (n: number) => `${(n / total) * 100}%`;
+---
+
+<section class="case-competitors" id="competitors">
+  <div class="case-competitors__intro">
+    <CaseSectionHeader caption="RESEARCH · COMPETITORS" headline={heading} as="h2" />
+    <p class="case-competitors__lead">{intro}</p>
+  </div>
+
+  <figure class="case-competitors__board">
+    <div class="case-competitors__board-media">
+      <Image
+        src={boardImage}
+        alt={boardAlt}
+        width={2604}
+        height={1860}
+        quality={90}
+        class="case-competitors__board-img"
+      />
+    </div>
+    <figcaption class="case-competitors__board-caption">
+      <strong class="case-competitors__board-caption-lead">{boardCaption.lead}</strong>{boardCaption.body}
+    </figcaption>
+  </figure>
+
+  <div class="case-competitors__ratings">
+    <figure class="competitors-table">
+      <div class="competitors-table__panel">
+        <div class="competitors-table__title">
+          <span class="competitors-table__title-text">{table.title}</span>
+          <span class="competitors-table__chip" aria-hidden="true">{table.count}</span>
+        </div>
+
+        <div class="competitors-table__card">
+          <table class="competitors-table__table">
+            <caption class="sr-only">{table.title} — each store scored out of {total} guidelines.</caption>
+            <thead>
+              <tr class="competitors-table__head-row">
+                <th class="competitors-table__th competitors-table__th--store" scope="col">{table.columns.store}</th>
+                <th class="competitors-table__th competitors-table__th--bar" scope="col">{table.columns.bar}</th>
+                <th class="competitors-table__th competitors-table__th--score" scope="col">{table.columns.score}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {table.rows.map((row) => (
+                <tr class:list={['competitors-table__row', { 'competitors-table__row--old': row.variant === 'old' }]}>
+                  <td class="competitors-table__cell competitors-table__cell--store">
+                    <span class="competitors-table__store">{row.store}</span>
+                    <span class="competitors-table__group">{row.group}</span>
+                  </td>
+                  <td class="competitors-table__cell competitors-table__cell--bar">
+                    <span class="competitors-table__cell-label">{table.columns.bar}</span>
+                    <span class="competitors-table__bar" aria-hidden="true">
+                      {row.done > 0 && (
+                        <span class="competitors-table__bar-seg competitors-table__bar-seg--done" style={`width:${pct(row.done)}`}></span>
+                      )}
+                      {row.partly > 0 && (
+                        <span class="competitors-table__bar-seg competitors-table__bar-seg--partly" style={`width:${pct(row.partly)}`}></span>
+                      )}
+                    </span>
+                  </td>
+                  <td class="competitors-table__cell competitors-table__cell--score">
+                    <span class="competitors-table__cell-label">{table.columns.score}</span>
+                    <span class="competitors-table__score-wrap">
+                      <span class="competitors-table__score">{row.done} / {total}</span>
+                      {row.partly > 0 && (
+                        <span class="competitors-table__score-partly">+{row.partly} partly</span>
+                      )}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <ul class="competitors-table__legend" aria-hidden="true">
+          <li class="competitors-table__legend-item">
+            <span class="competitors-table__swatch competitors-table__swatch--done"></span>{table.legend.done}
+          </li>
+          <li class="competitors-table__legend-item">
+            <span class="competitors-table__swatch competitors-table__swatch--partly"></span>{table.legend.partly}
+          </li>
+          <li class="competitors-table__legend-item">
+            <span class="competitors-table__swatch competitors-table__swatch--not-done"></span>{table.legend.notDone}
+          </li>
+        </ul>
+      </div>
+    </figure>
+
+    <div class="case-competitors__takeaways">
+      <h3 class="case-competitors__takeaways-heading text-headline-semibold">{takeaways.heading}</h3>
+      <ol class="case-competitors__takeaways-list">
+        {takeaways.items.map((item) => (
+          <li class="case-competitors__takeaways-item">{item}</li>
+        ))}
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .case-competitors {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-5xl); /* 48px between intro, board and the ratings block */
+    width: 100%;
+  }
+
+  /* ── Intro ───────────────────────────────────────────────────────────── */
+  .case-competitors__intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-lg); /* 16px between headline and lead */
+  }
+
+  .case-competitors__lead {
+    margin: 0;
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-body-large); /* 18 */
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-text-grey-muted);
+  }
+
+  /* ── Board visual + caption ──────────────────────────────────────────── */
+  .case-competitors__board {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-lg); /* 16px between the board and its caption */
+  }
+
+  .case-competitors__board-media {
+    width: 100%;
+    border-radius: var(--radius-l); /* 12px */
+    overflow: hidden;
+  }
+
+  .case-competitors__board-img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .case-competitors__board-caption {
+    margin: 0;
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-body-large); /* 18 */
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-text-grey-muted);
+  }
+
+  .case-competitors__board-caption-lead {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  /* ── Ratings block (table + takeaways) ───────────────────────────────── */
+  .case-competitors__ratings {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-2xl); /* 24px between the table and takeaways (Marianna) */
+  }
+
+  /* Tinted panel (title + white card + legend) — mirrors the audit table. */
+  .competitors-table {
+    margin: 0;
+    width: 100%;
+  }
+
+  .competitors-table__panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-sm); /* 8px between title, card and legend */
+    padding: var(--space-inset-sm); /* 8px */
+    background: var(--color-bg-light-grey); /* #F2F2F2 */
+    border-radius: var(--radius-xl); /* 16px */
+  }
+
+  .competitors-table__title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-inline-sm); /* 8px */
+    padding: var(--space-inset-md); /* 12px */
+  }
+
+  .competitors-table__title-text {
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-body-large); /* 18 */
+    line-height: var(--line-height-tight);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-text-black);
+  }
+
+  .competitors-table__chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    padding: var(--space-inset-xs) var(--space-inset-md); /* 4 / 12 */
+    background: var(--color-bg-white);
+    border-radius: var(--radius-m);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-caption-mono); /* 14 */
+    line-height: var(--line-height-loose);
+    letter-spacing: var(--letter-spacing-normal);
+    color: var(--color-text-grey-muted);
+  }
+
+  /* White inner card */
+  .competitors-table__card {
+    border: 1px solid var(--color-stroke-light);
+    border-radius: var(--radius-l); /* 12px */
+    background: var(--color-bg-white);
+    overflow: hidden;
+  }
+
+  .competitors-table__table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .competitors-table__th {
+    padding: var(--space-inset-md) var(--space-inset-xl); /* 12 / 20 */
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--color-stroke-light);
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-body-medium); /* 16 — larger per Marianna, matches the audit table header */
+    line-height: var(--line-height-snug);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-text-grey-muted);
+  }
+
+  .competitors-table__th--store {
+    width: 200px;
+  }
+
+  .competitors-table__th--score {
+    width: 120px;
+    text-align: right;
+  }
+
+  /* Data cells */
+  .competitors-table__cell {
+    padding: var(--space-inset-lg) var(--space-inset-xl); /* 16 / 20 */
+    vertical-align: middle;
+    border-bottom: 1px solid var(--color-stroke-light);
+    font-family: var(--font-family-body);
+    letter-spacing: var(--letter-spacing-wide);
+  }
+
+  .competitors-table__table tbody tr:last-child .competitors-table__cell {
+    border-bottom: none;
+  }
+
+  /* Name cell: store + group sub-label */
+  .competitors-table__cell--store {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .competitors-table__store {
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-body-medium); /* 16 */
+    line-height: var(--line-height-base);
+    color: var(--color-text-black);
+  }
+
+  .competitors-table__group {
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-caption); /* 14 */
+    line-height: var(--line-height-snug);
+    color: var(--color-text-grey-muted);
+  }
+
+  /* Bar */
+  .competitors-table__bar {
+    display: flex;
+    width: 100%;
+    height: 10px;
+    border-radius: var(--radius-pill);
+    background: var(--color-stroke-light); /* "Not done" track */
+    overflow: hidden;
+  }
+
+  .competitors-table__row--old .competitors-table__bar {
+    background: var(--color-accent-light-red); /* old site: red-tinted track */
+  }
+
+  .competitors-table__bar-seg {
+    display: block;
+    height: 100%;
+  }
+
+  .competitors-table__bar-seg--done {
+    background: var(--color-system-success);
+  }
+
+  .competitors-table__bar-seg--partly {
+    background: var(--color-system-success-muted);
+  }
+
+  /* Score */
+  .competitors-table__cell--score {
+    text-align: right;
+  }
+
+  .competitors-table__score-wrap {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+  }
+
+  .competitors-table__score {
+    font-weight: var(--font-weight-semibold);
+    font-size: var(--font-size-body-medium); /* 16 */
+    line-height: var(--line-height-base);
+    color: var(--color-text-black);
+    white-space: nowrap;
+  }
+
+  .competitors-table__row--old .competitors-table__score {
+    color: var(--color-system-error);
+  }
+
+  .competitors-table__score-partly {
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-caption); /* 14 */
+    line-height: var(--line-height-snug);
+    color: var(--color-text-grey-muted);
+    white-space: nowrap;
+  }
+
+  /* Per-cell column labels — mobile only (desktop uses the header row). */
+  .competitors-table__cell-label {
+    display: none;
+  }
+
+  /* Legend */
+  .competitors-table__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-inline-xl); /* 20px between legend items */
+    margin: 0;
+    padding: var(--space-inset-sm) var(--space-inset-md); /* 8 / 12 */
+    list-style: none;
+  }
+
+  .competitors-table__legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-inline-sm); /* 8px */
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-caption); /* 14 */
+    line-height: var(--line-height-snug);
+    letter-spacing: var(--letter-spacing-wide);
+    color: var(--color-text-grey-muted);
+  }
+
+  .competitors-table__swatch {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 6px;
+    flex-shrink: 0;
+  }
+
+  .competitors-table__swatch--done {
+    background: var(--color-system-success);
+  }
+
+  .competitors-table__swatch--partly {
+    background: var(--color-system-success-muted);
+  }
+
+  .competitors-table__swatch--not-done {
+    background: var(--color-stroke-light);
+  }
+
+  /* ── Takeaways ───────────────────────────────────────────────────────── */
+  .case-competitors__takeaways {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-md); /* 12px between heading and list */
+  }
+
+  .case-competitors__takeaways-heading {
+    margin: 0;
+    color: var(--color-text-black);
+  }
+
+  .case-competitors__takeaways-list {
+    margin: 0;
+    padding-left: 27px; /* matches Figma ms-[27px] marker indent */
+    list-style: decimal;
+    color: var(--color-text-grey-muted);
+    font-family: var(--font-family-body);
+    font-weight: var(--font-weight-regular);
+    font-size: var(--font-size-body-large); /* 18 */
+    line-height: var(--line-height-base);
+    letter-spacing: var(--letter-spacing-wide);
+  }
+
+  .case-competitors__takeaways-item + .case-competitors__takeaways-item {
+    margin-top: var(--space-stack-sm); /* 8px between items */
+  }
+
+  /* ───────────────────────────── Mobile (≤767) ───────────────────────── */
+  @media (max-width: 767px) {
+    .competitors-table__panel {
+      padding: var(--space-inset-md); /* 12px */
+      gap: var(--space-stack-md); /* 12px */
+    }
+
+    .competitors-table__title {
+      padding: var(--space-inset-lg) var(--space-inset-xs); /* 12 / 4 */
+    }
+
+    /* The single white card gives way to one white card per store. */
+    .competitors-table__card {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      overflow: visible;
+    }
+
+    .competitors-table__table,
+    .competitors-table__table tbody {
+      display: block;
+      width: 100%;
+    }
+
+    .competitors-table__table thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .competitors-table__row {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-stack-md); /* 12px between name, bar, score */
+      padding: var(--space-inset-lg); /* 12px */
+      background: var(--color-bg-white);
+      border-radius: var(--radius-l); /* 12px */
+    }
+
+    .competitors-table__row + .competitors-table__row {
+      margin-top: var(--space-stack-md); /* 12px between cards */
+    }
+
+    .competitors-table__cell {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-stack-xs); /* 4px between label and value */
+      padding: 0;
+      border-bottom: none;
+    }
+
+    .competitors-table__table tbody tr:last-child .competitors-table__cell {
+      border-bottom: none;
+    }
+
+    .competitors-table__cell--score {
+      text-align: left;
+    }
+
+    .competitors-table__score-wrap {
+      flex-direction: row;
+      align-items: baseline;
+      gap: var(--space-inline-sm); /* 8px between score and "+N partly" */
+    }
+
+    /* Reveal the column label above the score on mobile. The bar keeps no
+       label — the line is self-evident and the score sits right below it
+       (Marianna). */
+    .competitors-table__cell--score .competitors-table__cell-label {
+      display: block;
+      font-family: var(--font-family-body);
+      font-weight: var(--font-weight-regular);
+      font-size: var(--font-size-caption); /* 14 */
+      line-height: var(--line-height-snug);
+      letter-spacing: var(--letter-spacing-wide);
+      color: var(--color-text-grey-muted);
+    }
+  }
+</style>
