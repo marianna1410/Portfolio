@@ -326,18 +326,12 @@ const tableId = 'audit-table';
     right: 0;
     bottom: 0;
     height: 140px;
+    /* A clean soft gradient only — no blur (reads calmer than a blurred fade). */
     background: linear-gradient(
       to bottom,
       rgba(255, 255, 255, 0) 0%,
       var(--color-bg-white) 90%
     );
-    /* Figma stacks a gradient Fade over a Blur layer; the backdrop-blur is
-       masked so it ramps in toward the bottom (strongest where the gradient
-       is opaque), matching that look. */
-    -webkit-backdrop-filter: blur(3px);
-    backdrop-filter: blur(3px);
-    -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 55%);
-    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 55%);
     pointer-events: none;
   }
   .audit__wrap[data-collapsed] .audit__fade {
@@ -408,7 +402,7 @@ const tableId = 'audit-table';
     }
 
     .audit__title {
-      padding: var(--space-inset-xs) var(--space-inset-xs) 0; /* flush-ish on mobile */
+      padding: var(--space-inset-lg) var(--space-inset-xs); /* 12 top/bottom, 4 sides */
     }
 
     /* The white inner card gives way to individual white row-cards on the
@@ -444,46 +438,38 @@ const tableId = 'audit-table';
 
     .audit__group-th {
       display: block;
-      padding: var(--space-inset-lg) var(--space-inset-lg) var(--space-inset-md); /* 16 / 16 / 12 */
+      padding: var(--space-inset-lg); /* 12 all — 12 below the title sets the gap to its divider */
       background: var(--color-bg-white);
       border-top-left-radius: var(--radius-l);
       border-top-right-radius: var(--radius-l);
       border-bottom: none;
     }
 
-    /* Each row shares the group's white surface — no per-row card. */
+    /* Each row shares the group's white surface — no per-row card.
+       12px all round; with the dotted divider pinned to the top edge this gives
+       12px above and 12px below every divider. */
     .audit__row {
       display: flex;
       flex-wrap: wrap;
       align-items: flex-start;
-      gap: var(--space-stack-md); /* 12px between blocks, both axes */
-      padding: var(--space-inset-md) var(--space-inset-lg) var(--space-inset-lg); /* 12 / 16 / 16 */
+      gap: var(--space-stack-lg); /* 12 between blocks, both axes */
+      padding: var(--space-inset-lg); /* 12 all */
       margin: 0;
       background: var(--color-bg-white);
       position: relative;
     }
 
-    /* First row of a group sits right under the title — no divider, no top pad. */
-    .audit__group-row + .audit__row {
-      padding-top: 0;
-    }
-
-    /* Dotted divider between rows within the same group — reuses the case
-       divider look (2px round dots, 8px apart; CLAUDE.md #16). */
-    .audit__row + .audit__row::before {
+    /* Solid 1px divider above every row — under the group title (so the title
+       reads as a heading) and between the cards. Same look as the desktop table
+       (full-width, --color-stroke-light). */
+    .audit__row::before {
       content: '';
       position: absolute;
       top: 0;
-      left: var(--space-inset-lg);
-      right: var(--space-inset-lg);
-      height: 2px;
-      background-image: radial-gradient(
-        circle at center,
-        var(--color-stroke-medium-grey) 1px,
-        transparent 1.5px
-      );
-      background-size: 8px 2px;
-      background-repeat: repeat-x;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--color-stroke-light);
     }
 
     /* Last row of each group closes the white card (rounded bottom). */
@@ -539,7 +525,19 @@ const tableId = 'audit-table';
       align-self: flex-start;
     }
 
-    /* Fade blends the last visible card into the grey panel when collapsed. */
+    /* Centre the status pill and the source value in the same 44px band so the
+       Source link lines up with the middle of the ✓/✗ icon. */
+    .audit__status-wrap {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+    .audit__source-finding {
+      min-height: 44px;
+    }
+
+    /* Fade blends the last visible card into the grey panel when collapsed —
+       clean gradient only, no blur. */
     .audit__fade {
       height: 96px;
       background: linear-gradient(
@@ -547,10 +545,6 @@ const tableId = 'audit-table';
         rgba(242, 242, 242, 0) 0%,
         var(--color-bg-light-grey) 90%
       );
-      -webkit-backdrop-filter: blur(2px);
-      backdrop-filter: blur(2px);
-      -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 60%);
-      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 1) 60%);
     }
 
     .audit.is-collapsed .audit__toggle-wrap {
