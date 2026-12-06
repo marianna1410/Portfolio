@@ -2,7 +2,7 @@ import { PROTOTYPES } from '../../lib/config';
 import type { CaseData } from './types';
 
 // Hero + section assets
-import heroImage from '../../assets/projects/cases/vaia/hero-dark-v2.png';
+import heroImage from '../../assets/projects/vaia.png';
 import userFeedbackImage from '../../assets/projects/cases/vaia/user-feedback.png';
 import problem1Image from '../../assets/projects/cases/vaia/Problem 1.png';
 import problem2Image from '../../assets/projects/cases/vaia/Problem 2.png';
@@ -22,7 +22,7 @@ import iconJustUseApp from '../../assets/projects/cases/vaia/platforms/just use 
 import iconReddit from '../../assets/projects/cases/vaia/platforms/reddit.png';
 
 // Small preview image for the "Keep reading" card — Vaia points back to Lucida.
-import lucidaPreview from '../../assets/projects/lucida-small-dark.png';
+import lucidaPreview from '../../assets/projects/lucida.png';
 
 const vaia: CaseData = {
   slug: 'vaia',

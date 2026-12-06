@@ -1,7 +1,7 @@
 import type { ImageMetadata } from 'astro';
 
 // Hero
-import heroImage from '../../assets/projects/cases/beauty-store/hero.png';
+import heroImage from '../../assets/projects/beauty-store.png';
 // Approach
 import approachImage from '../../assets/projects/cases/beauty-store/approach-stages.png';
 // Competitors
@@ -21,8 +21,8 @@ import noResultsBefore from '../../assets/projects/cases/beauty-store/problems/n
 import noResultsAfter from '../../assets/projects/cases/beauty-store/problems/no-results-after.png';
 // Mobile — baked before/after board (two phones, BEFORE/AFTER labels + markers)
 import mobileBeforeAfter from '../../assets/projects/cases/beauty-store/mobile-before-after.png';
-// Next-project card preview (Beauty Store → Vaia), small Works-style landscape
-import vaiaPreview from '../../assets/projects/vaia-small-dark-v2.png';
+// Next-project card preview (Beauty Store → Lucida) — one master image per case
+import lucidaPreview from '../../assets/projects/lucida.png';
 
 /**
  * Beauty Store case data.
@@ -732,12 +732,12 @@ const beautyStore: BeautyStoreCase = {
   },
 
   nextCard: {
-    slug: 'vaia',
+    slug: 'lucida',
     tags: ['Mobile App', 'Language Learning', 'Redesign Concept'],
     headline:
       'Bringing structure and confidence to speaking practice through proven learning patterns',
-    image: vaiaPreview,
-    imageAlt: 'Vaia case study preview: a language-learning speaking-practice app on a phone.',
+    image: lucidaPreview,
+    imageAlt: 'Lucida case study preview: a language-learning speaking-practice app on a phone.',
   },
 };
 
