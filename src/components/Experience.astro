@@ -452,7 +452,20 @@ const SOUND_DOTS = 4;
     left: calc(50% - 232px);
     width: 328px;
     border-radius: var(--radius-3xl);
+    isolation: isolate;
+  }
+  /* The big blurred shadow has a layer of its own, so nothing that moves in
+     the card makes the browser redraw it — Android Chrome flickered there.
+     For the same reason every animated part below keeps its own layer
+     (will-change) instead of gaining and losing one mid-animation. */
+  .todo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
     box-shadow: var(--shadow-todo);
+    will-change: transform;
   }
   /* The blue header runs one radius further down, under the white body, so
      it shows in the body's rounded top corners only. */
@@ -501,14 +514,20 @@ const SOUND_DOTS = 4;
   .todo__stack { display: grid; }
   .todo__stack > * { grid-area: 1 / 1; }
   .todo__pending { color: var(--color-text-grey-muted); }
-  .todo__done { opacity: 0; }
+  .todo__done {
+    opacity: 0;
+    will-change: opacity;
+  }
 
   .todo__cursor {
     position: absolute;
     top: 246px;
     left: 32px;
   }
-  .todo__cursor-move { transform-origin: 4px 4px; /* tip of the arrow */ }
+  .todo__cursor-move {
+    transform-origin: 4px 4px; /* tip of the arrow */
+    will-change: transform;
+  }
   .todo__cursor-name {
     position: absolute;
     top: 22px;
@@ -579,6 +598,7 @@ const SOUND_DOTS = 4;
     border-radius: inherit;
     background-color: var(--color-accent-blue);
     opacity: 0.4;
+    will-change: transform, opacity;
   }
   /* Second ring shows only while "M" is speaking. */
   .speaker__ring--outer {
@@ -599,6 +619,7 @@ const SOUND_DOTS = 4;
     right: 14px;
     overflow: visible;
     fill: var(--color-accent-dark);
+    will-change: transform; /* own layer: dots redraw without the window's shadow */
   }
 
   @media (max-width: 767px) {
