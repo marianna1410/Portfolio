@@ -99,6 +99,7 @@
   --font-size-label:        16px; /* label / button text; mobile → 14px */
   --font-size-caption:      14px;
   --font-size-caption-mono: 14px; /* Fira Code captions — stable, no mobile override */
+  --font-size-banner-chip:  14px; /* CTA banner chips; mobile 12 */
   --font-size-body-mono-lg: 18px; /* Fira Code large body (Marianna: 20→18); mobile → 16px */
 
   /* Line heights */
@@ -161,6 +162,7 @@
   --radius-3xl:   24px;  /* New — redesign brief §3 (Figma 311-9600) */
   --radius-4xl:   40px;  /* New — redesign brief §3 (Figma 311-9600) */
   --radius-pill:  999px;
+  --radius-banner: 32px;  /* CTA banner card; mobile 20 (portfolio-update.md §2.3) */
 
   /* --------------------------------------------------------
      5. Shadows (Figma Effect Styles)
@@ -291,6 +293,7 @@
     --font-size-label:        14px;
     --font-size-body-mono-lg: 16px;
     --font-size-caption-mono: 12px; /* mono-only mobile reduction (Fira Code) */
+    --font-size-banner-chip:  12px;
     /* --font-size-caption (14px) stays identical on mobile — not included. */
 
     /* ── Stack (vertical spacing) ────────────────────────────
@@ -328,6 +331,7 @@
     --radius-xl:  12px;
     --radius-2xl: 16px;
     --radius-4xl: 32px;  /* footer top corners: 40 desktop → 32 mobile (Marianna) */
+    --radius-banner: 20px;
 
     /* ── Layout ──────────────────────────────────────────────*/
     --page-margin: 16px;
