@@ -58,7 +58,7 @@ ARIA додається там, де семантика не покриває п
   <ul>
     <li><a href="#works">Works</a></li>
     <li><a href="#experience">Experience</a></li>
-    <li><a href="#about">About</a></li>
+    <li><a href="#faq">FAQ</a></li>
   </ul>
 </nav>
 ```
@@ -81,9 +81,9 @@ ARIA додається там, де семантика не покриває п
 
 Один `<h1>` на сторінці. На головній — це назва-слоган у Hero ("Designer Who Creates Digital Experiences for Humans"). На кейсовій — заголовок кейсу.
 
-Далі `<h2>` для назв секцій (Selected Works, Experience, Behind the Screen, Problem, Solution тощо).
+Далі `<h2>` для назв секцій (Selected Works, Experience & Projects, Quick answers, Problem, Solution тощо).
 
-Глибше — `<h3>` для підрозділів (Problem 1, Solution 1, кожна компанія в Experience, кожна картка в Behind the Screen).
+Глибше — `<h3>` для підрозділів (Problem 1, Solution 1, кожна компанія в Experience, кожне питання у FAQ).
 
 **Не пропускати рівні.** Не йти від `<h2>` одразу до `<h4>`.
 
@@ -116,7 +116,7 @@ Tab проходить по інтерактивних елементах **у �
 
 - `<a>`, `<button>`, `<input>` — фокусуються нативно.
 - Кастомні (`<div>` із поведінкою кнопки) — заборонені. Використовувати справжні `<button>`.
-- Travelling-картка (клік перемикає стек) — це `<button>` із прозорим фоном, не `<div>`. ARIA-label: "Show next photo" (або українською — узгодити мову інтерфейсу).
+- Питання FAQ — це `<button>` усередині `<h3>`.
 
 ### 2.3. Skip-link
 
@@ -153,11 +153,13 @@ Tab проходить по інтерактивних елементах **у �
 - Enter / Space — активує пункт.
 - Esc — закриває і повертає фокус на кнопку-тригер.
 
-### 2.6. Travelling stack
+### 2.6. FAQ
 
-- Це `<button>` із `aria-label="Show next travelling photo"`.
-- Enter / Space — перемикає на наступну картку (як клік).
-- Сама поточна картка — статичне зображення з `alt`.
+- `<h3><button aria-expanded aria-controls>`, відповідь: `role="region"` з `aria-labelledby`.
+- Enter / Space відкриває й закриває. Tab іде по питаннях і посиланнях у відкритій відповіді.
+- Закриті відповіді мають `visibility: hidden`, тому їхні посилання не ловлять фокус.
+- Обводка фокуса навколо всієї плашки.
+- Без JavaScript видно всі відповіді.
 
 ### 2.7. Smooth scroll з клавіатури
 
@@ -299,7 +301,7 @@ Active-стан реалізуємо (за рішенням в `interactions.md`
 
 - Hero icons (Notion, Claude, Figma тощо) → **декоративні**. У `<svg>` — `aria-hidden="true"`. Скрін-рідер їх не озвучує.
 - Footer dotted line + bird → **декоративні**. Уся SVG-група має `aria-hidden="true"`. Скрін-рідер прочитає тільки тексти "Ready to start building?" і "Let's get in touch", без згадки про стрілку.
-- Decorative checkboxes у Books → `aria-hidden="true"` на чекбоксі, alt-тексти на текстах книг лишаються.
+- Візуал із to-do в Experience, орбіти банера → `aria-hidden="true"`.
 
 ### 4.9. Карточки кейсів і Next case
 
@@ -346,11 +348,8 @@ Disabled-стани з Figma можуть бути нижчого контрас
 ### 6.6. Card hover (5.1)
 **Skipped (image swap миттєвий, без cross-fade).** Зображення міняється одразу при hover.
 
-### 6.7. Travelling fan-out (7.1)
-**Off.** Картки відразу у своїх фінальних позиціях, без розкладання.
-
-### 6.8. Travelling click-swap (7.1)
-**Дозволено в спрощеному вигляді.** Сам перехід картки в кінець стеку — миттєвий (без 500ms animation). Це не декор, а інформативна зміна — користувач має побачити, що дія спрацювала. Без анімації — просто оновлюємо z-index і позицію миттєво.
+### 6.7. Experience, банер, FAQ
+**Off.** To-do показує кадр після кліку, чіпи й орбіти стоять на місцях із макета, FAQ відкривається миттєво.
 
 ### 6.9. TOC active-state transition (8.2)
 **Skipped.** Стан змінюється миттєво.
@@ -421,25 +420,9 @@ Disabled-стани з Figma можуть бути нижчого контрас
 <!-- текст -->
 ```
 
-### 7.5. Travelling-картки
+### 7.5. Фото у FAQ
 
-Кожне фото має описовий alt:
-```html
-<img src="..." alt="Glass reflection self-portrait at an airport departure gate">
-<img src="..." alt="On the slopes in the Swiss Alps">
-```
-
-Це не декор — це історія блоку. Скрін-рідер має пройти всі alt-тексти при tab'і на стек.
-
-### 7.6. Books чекбокси
-
-Книжкові обкладинки відсутні — тільки текст. Чекбокси — декор:
-```html
-<div class="book-item">
-  <span aria-hidden="true" class="checkmark"></span>
-  <span>Predictably Irrational</span>
-</div>
-```
+Декоративне, поруч із текстом від першої особи: `alt=""`.
 
 ### 7.7. Кейсові зображення (всередині кейсу)
 
@@ -469,7 +452,7 @@ Disabled-стани з Figma можуть бути нижчого контрас
 - Пунктів дропдауну
 - Кнопок (Open Resume, Interact with prototype)
 - Іконкових кнопок (якщо з'являться)
-- Travelling top card (тач-зона = вся видима частина картки)
+- Питань FAQ (клікабельний увесь рядок)
 - Footer-посилань
 
 Якщо візуально елемент менший — додати невидимий padding, який збільшує тач-зону до 44px без зміни видимих стилів.
@@ -480,7 +463,6 @@ Disabled-стани з Figma можуть бути нижчого контрас
 - Card hover image swap (5.1) → на тачі немає, фінальне зображення = default. Не блокуючий момент.
 - Hero icons hover-scale → на тачі немає; це декор, не блокує.
 
-Але **інтеракції** (Travelling stack swap) — клік/тап, не hover. Це правильно.
 
 ### 8.3. Pinch-zoom не блокувати
 
@@ -547,7 +529,7 @@ Astro у dev-режимі підсвічує деякі a11y-помилки (в�
 - [ ] Esc закриває Contact-дропдаун
 - [ ] Дропдаун відкривається/закривається Enter і Space
 - [ ] Стрілки вверх/вниз навігують у дропдауні
-- [ ] Travelling stack перемикається з Enter / Space
+- [ ] FAQ відкривається з Enter / Space, `aria-expanded` змінюється
 - [ ] Прототип-кнопки відкриваються Enter (нову вкладку)
 
 ### 11.2. Скрін-рідер (тестувати в NVDA на Windows або VoiceOver на macOS)
@@ -563,7 +545,7 @@ Astro у dev-режимі підсвічує деякі a11y-помилки (в�
 
 ### 11.3. Reduced motion
 - [ ] Увімкнути у системних налаштуваннях (macOS: System Settings → Accessibility → Display → Reduce motion; Windows: Settings → Ease of Access → Display → Show animations)
-- [ ] Перевірити: ScrollSmoother off, orbital static, dropdown миттєвий, картки fan-out не розкладаються, пташка статична, кнопки без crawl на крапках
+- [ ] Перевірити: ScrollSmoother off, orbital static, dropdown миттєвий, Experience, банер і FAQ статичні, пташка статична, кнопки без crawl на крапках
 
 ### 11.4. Зум і контраст
 - [ ] Зум 200% — контент читається, нічого не обрізано
@@ -573,7 +555,7 @@ Astro у dev-режимі підсвічує деякі a11y-помилки (в�
 ### 11.5. Тач і мобілка
 - [ ] Усі тач-цілі ≥ 44×44 px
 - [ ] Pinch-zoom працює (не заблокований у meta viewport)
-- [ ] Travelling stack перемикається тапом
+- [ ] FAQ відкривається тапом
 - [ ] Contact-дропдаун відкривається/закривається тапом
 
 ### 11.6. Автоматичне тестування
