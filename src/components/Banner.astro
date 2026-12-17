@@ -25,31 +25,38 @@ import orbitSteps  from '../assets/banner/orbit-steps.svg';
  * Each orbit is a box centred on the card. A node sits on it at `angle`
  * (degrees clockwise from "right"); its glyph is turned back by the same
  * angle, so it stays upright.
+ *
+ * Motion (§8.3): one-time reveal, slowly turning orbits, floating chips that
+ * lean after the cursor. Each chip is nested position → reveal → cursor →
+ * float → chip, so the transforms never fight. Runs only on screen; off with
+ * prefers-reduced-motion.
  */
 
 const chips = [
-  { slug: 'owns',     label: 'Owns it end to end', icon: chipLoop },
-  { slug: 'systems',  label: 'Thinks in systems',  icon: chipGrid },
-  { slug: 'research', label: 'Research-backed',    icon: chipLens },
-  { slug: 'handoff',  label: 'Clean handoff',      icon: chipForward },
+  // float / delay: seconds; pull: how far the chip follows the cursor, px
+  { slug: 'owns',     label: 'Owns it end to end', icon: chipLoop,    float: 6,   delay: 0,    pull: 8 },
+  { slug: 'systems',  label: 'Thinks in systems',  icon: chipGrid,    float: 5.4, delay: -1.8, pull: 6 },
+  { slug: 'research', label: 'Research-backed',    icon: chipLens,    float: 6.8, delay: -3.2, pull: 5 },
+  { slug: 'handoff',  label: 'Clean handoff',      icon: chipForward, float: 5.8, delay: -4.4, pull: 7 },
 ];
 
 const orbitSets = [
   {
     name: 'wide', // ≥768
     orbits: [
-      { radius: 260, nodes: [{ icon: orbitCross, size: 48, angle: 215 }, { icon: orbitSquare, size: 40, angle: 42 }] },
-      { radius: 390, nodes: [{ icon: orbitStairs, size: 72, angle: 152 }] },
-      { radius: 520, nodes: [{ icon: orbitDice, size: 64, angle: 199 }, { icon: orbitRing, size: 72, angle: 20 }] },
-      { radius: 650, nodes: [{ icon: orbitSteps, size: 64, angle: 168 }, { icon: orbitPlay, size: 56, angle: 351 }] },
+      { radius: 260, spin: '90s normal', nodes: [{ icon: orbitCross, size: 48, angle: 215 }, { icon: orbitSquare, size: 40, angle: 42 }] },
+      { radius: 390, spin: '105s reverse', nodes: [{ icon: orbitStairs, size: 72, angle: 152 }] },
+      { radius: 520, spin: '120s normal', nodes: [{ icon: orbitDice, size: 64, angle: 199 }, { icon: orbitRing, size: 72, angle: 20 }] },
+      { radius: 650, spin: '140s reverse', nodes: [{ icon: orbitSteps, size: 64, angle: 168 }, { icon: orbitPlay, size: 56, angle: 351 }] },
     ],
   },
   {
     name: 'mobile', // ≤767 — all nodes share one orbit, clear of the heading
     orbits: [
-      { radius: 150, nodes: [] },
+      { radius: 150, spin: undefined, nodes: [] },
       {
         radius: 200,
+        spin: '120s normal',
         nodes: [
           { icon: orbitCross,  size: 40, angle: 307 },
           { icon: orbitRing,   size: 48, angle: 30 },
@@ -57,8 +64,8 @@ const orbitSets = [
           { icon: orbitStairs, size: 48, angle: 210 },
         ],
       },
-      { radius: 290, nodes: [] },
-      { radius: 400, nodes: [] },
+      { radius: 290, spin: undefined, nodes: [] },
+      { radius: 400, spin: undefined, nodes: [] },
     ],
   },
 ];
@@ -73,11 +80,11 @@ const dashLength = (r: number) => Math.round((2 * Math.PI * r) / DASH) * DASH;
   <div class="banner__inner">
     <div class="banner__card">
 
-      <div class="banner__orbits" aria-hidden="true">
+      <div class="banner__orbits reveal reveal--orbits" aria-hidden="true">
         {orbitSets.map((set) => (
           <div class:list={['orbits', `orbits--${set.name}`]}>
-            {set.orbits.map(({ radius, nodes }) => (
-              <div class="orbit" style={`--r:${radius}px`}>
+            {set.orbits.map(({ radius, spin, nodes }) => (
+              <div class:list={['orbit', { 'orbit--spin': spin }]} style={`--r:${radius}px${spin ? `; --spin:${spin}` : ''}`}>
                 <svg class="orbit__line" width={radius * 2} height={radius * 2} viewBox={`0 0 ${radius * 2} ${radius * 2}`}>
                   <circle cx={radius} cy={radius} r={radius} pathLength={dashLength(radius)} />
                 </svg>
@@ -93,28 +100,36 @@ const dashLength = (r: number) => Math.round((2 * Math.PI * r) / DASH) * DASH;
       </div>
 
       <ul class="banner__chips">
-        {chips.map(({ slug, label, icon }) => (
+        {chips.map(({ slug, label, icon, float, delay, pull }, i) => (
           <li class:list={['banner__chip-pos', `banner__chip-pos--${slug}`]}>
-            <span class="banner__chip text-caption-semibold">
-              <img src={icon.src} alt="" width="20" height="20" class="banner__chip-icon" />
-              <span class="banner__chip-label">{label}</span>
-            </span>
+            <div class="reveal" style={`--step:${i + 3}`}>
+              <div data-pull={pull}>
+                <div class="banner__float" style={`--float:${float}s; --float-delay:${delay}s`}>
+                  <span class="banner__chip text-caption-semibold">
+                    <img src={icon.src} alt="" width="20" height="20" class="banner__chip-icon" />
+                    <span class="banner__chip-label">{label}</span>
+                  </span>
+                </div>
+              </div>
+            </div>
           </li>
         ))}
       </ul>
 
       <div class="banner__content">
-        <h2 id="banner-heading" class="banner__heading text-h2">Looking for a designer<br /> to join your team?</h2>
-        <a
-          class="banner__tg-btn"
-          href={CONTACT.telegram}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <span class="banner__tg-label text-label">Chat on Telegram</span>
-          <ArrowSwap icon={arrowDotsDark} direction="right" class="banner__tg-arrow" />
-          <span class="sr-only">(opens in new tab)</span>
-        </a>
+        <h2 id="banner-heading" class="banner__heading text-h2 reveal" style="--step:1">Looking for a designer<br /> to join your team?</h2>
+        <div class="reveal" style="--step:2">
+          <a
+            class="banner__tg-btn"
+            href={CONTACT.telegram}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="banner__tg-label text-label">Chat on Telegram</span>
+            <ArrowSwap icon={arrowDotsDark} direction="right" class="banner__tg-arrow" />
+            <span class="sr-only">(opens in new tab)</span>
+          </a>
+        </div>
       </div>
 
     </div>
@@ -308,4 +323,100 @@ const dashLength = (r: number) => Math.round((2 * Math.PI * r) / DASH) * DASH;
     .banner__chip-pos--research { bottom: 96px; left: 20px; }
     .banner__chip-pos--handoff  { bottom: 44px; right: 20px; }
   }
+
+  /* ====== Motion ====== */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Reveal. .is-armed is set by JS only, so without JS nothing is hidden. */
+    .is-armed .reveal {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    .is-armed .reveal--orbits { transform: scale(0.96); }
+    .is-armed.is-revealed .reveal {
+      opacity: 1;
+      transform: none;
+      transition:
+        opacity var(--duration-stack-swap) var(--ease-reveal) calc(var(--step, 0) * 100ms),
+        transform var(--duration-stack-swap) var(--ease-reveal) calc(var(--step, 0) * 100ms); /* 500ms */
+    }
+
+    /* The whole orbit turns; the glyph turns back at the same pace, so it
+       stays upright. Both share one play state and never drift apart. */
+    .orbit--spin { animation: orbit-turn var(--spin) linear infinite paused; }
+    .orbit--spin .orbit__glyph { animation: glyph-hold var(--spin) linear infinite paused; }
+
+    .is-revealed .banner__float {
+      --lift: 6px;
+      animation: chip-float calc(var(--float) / 2) ease-in-out var(--float-delay) infinite alternate paused;
+    }
+    .is-visible .orbit--spin,
+    .is-visible .orbit__glyph,
+    .is-visible .banner__float { animation-play-state: running; }
+  }
+  @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+    .is-revealed .banner__float { --lift: 4px; }
+  }
+
+  @keyframes orbit-turn { to { transform: rotate(360deg); } }
+  @keyframes glyph-hold { to { transform: rotate(-360deg); } }
+  @keyframes chip-float {
+    from { transform: translateY(var(--lift)); }
+    to   { transform: translateY(calc(-1 * var(--lift))); }
+  }
 </style>
+
+<script>
+  import { gsap } from 'gsap';
+
+  let cleanup: (() => void) | undefined;
+
+  function initBanner() {
+    cleanup?.();
+    const section = document.querySelector<HTMLElement>('.banner');
+    const card = section?.querySelector<HTMLElement>('.banner__card');
+    if (!section || !card) return;
+
+    section.classList.add('is-armed');
+    const io = new IntersectionObserver(([entry]) => {
+      section.classList.toggle('is-visible', entry.isIntersecting);
+      if (entry.intersectionRatio >= 0.3) section.classList.add('is-revealed');
+    }, { threshold: [0, 0.3] });
+    io.observe(card);
+
+    // Chips lean towards the cursor — real pointer and desktop width only.
+    const mm = gsap.matchMedia();
+    mm.add(
+      '(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+      () => {
+        const chips = Array.from(card.querySelectorAll<HTMLElement>('[data-pull]')).map((el) => ({
+          pull: Number(el.dataset.pull),
+          x: gsap.quickTo(el, 'x', { duration: 0.6, ease: 'power3.out' }),
+          y: gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power3.out' }),
+        }));
+        const move = (e: PointerEvent) => {
+          const r = card.getBoundingClientRect();
+          // −1…1 from the centre of the card to its edges
+          const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+          const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+          chips.forEach((c) => { c.x(nx * c.pull); c.y(ny * c.pull); });
+        };
+        const leave = () => chips.forEach((c) => { c.x(0); c.y(0); });
+        card.addEventListener('pointermove', move);
+        card.addEventListener('pointerleave', leave);
+        return () => {
+          card.removeEventListener('pointermove', move);
+          card.removeEventListener('pointerleave', leave);
+        };
+      },
+    );
+
+    cleanup = () => {
+      io.disconnect();
+      mm.revert();
+      cleanup = undefined;
+    };
+  }
+
+  document.addEventListener('astro:page-load', initBanner);
+  document.addEventListener('astro:before-swap', () => cleanup?.());
+</script>
