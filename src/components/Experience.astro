@@ -56,7 +56,8 @@ const soundColumns = [2, 4, 3];
       <div class="experience__row experience__row--top">
 
         <!-- ── Decorative visual: a call with a shared to-do list ── -->
-        <div class="experience__tile visual dot-pattern" aria-hidden="true">
+        <div class="experience__tile visual" aria-hidden="true">
+          <div class="visual__dots dot-pattern"></div>
           <div class="visual__board text-caption-semibold">
             <div class="visual__people">
               <span class="visual__person visual__person--m">M</span>
@@ -104,13 +105,17 @@ const soundColumns = [2, 4, 3];
             <div class="speaker">
               <span class="speaker__avatar text-h4-semibold">M</span>
               <span class="speaker__name text-caption-semibold">Mary</span>
-              <span class="speaker__sound">
-                {soundColumns.map((dots) => (
-                  <span class="speaker__sound-col">
-                    {Array.from({ length: dots }, () => <span class="speaker__sound-dot"></span>)}
-                  </span>
+              {/* SVG, not CSS boxes: browsers snap tiny boxes to whole screen
+                  pixels, which squashes 3px circles at 125% / 150% scaling. */}
+              <svg class="speaker__sound" width="17" height="18" viewBox="0 0 17 18">
+                {soundColumns.map((dots, col) => (
+                  <g class="speaker__sound-col">
+                    {Array.from({ length: dots }, (_, i) => (
+                      <circle cx={1.5 + col * 7} cy={16.5 - i * 5} r="1.5" />
+                    ))}
+                  </g>
                 ))}
-              </span>
+              </svg>
             </div>
           </div>
         </div>
@@ -325,10 +330,8 @@ const soundColumns = [2, 4, 3];
 
   /* ====== Visual ====== */
   .visual {
-    --dot-pattern-bg: var(--color-bg-white);
-    --dot-pattern-color: var(--color-bg-light-grey);
-    --dot-pattern-step: 22px;
     position: relative;
+    isolation: isolate;
     overflow: hidden;
     color: var(--color-text-black);
   }
@@ -336,6 +339,18 @@ const soundColumns = [2, 4, 3];
 
   @media (min-width: 768px) and (max-width: 1023px) {
     .visual { min-height: 480px; }
+  }
+
+  /* Dot grid. `round` fits a whole number of dots, so the margin is the same on
+     all four sides at any size. The first dot sits ~20px from the edge (Figma),
+     in the clear between the edge and the panels, which start at 24px. */
+  .visual__dots {
+    --dot-pattern-color: var(--color-bg-light-grey);
+    --dot-pattern-step: 22px;
+    position: absolute;
+    inset: 9px;
+    z-index: -1;
+    background-repeat: round;
   }
 
   /* Project panel */
@@ -515,20 +530,7 @@ const soundColumns = [2, 4, 3];
     position: absolute;
     top: 14px;
     right: 14px;
-    display: flex;
-    align-items: flex-end;
-    gap: 4px;
-  }
-  .speaker__sound-col {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .speaker__sound-dot {
-    width: 3px;
-    height: 3px;
-    border-radius: var(--radius-pill);
-    background-color: var(--color-accent-dark);
+    fill: var(--color-accent-dark);
   }
 
   @media (max-width: 767px) {
@@ -538,6 +540,8 @@ const soundColumns = [2, 4, 3];
       gap: 32px;
       padding: 20px;
     }
+    /* Panels start at 20px here, so the first dot moves out to ~11px (Figma). */
+    .visual__dots { inset: 0; }
     .visual__board { display: none; }
 
     .todo {
@@ -578,6 +582,7 @@ const soundColumns = [2, 4, 3];
       bottom: 8px;
       left: 8px;
       border-radius: var(--radius-s);
+      font-size: 12px; /* as in Figma — 14 ran into the "M" (Marianna) */
     }
     .speaker__sound { top: 10px; right: 10px; }
   }
