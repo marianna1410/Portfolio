@@ -8,7 +8,6 @@ import chipLens    from '../assets/banner/chip-lens.svg';
 import chipForward from '../assets/banner/chip-forward.svg';
 import orbitCross  from '../assets/banner/orbit-cross.svg';
 import orbitDice   from '../assets/banner/orbit-dice.svg';
-import orbitPlay   from '../assets/banner/orbit-play.svg';
 import orbitRing   from '../assets/banner/orbit-ring.svg';
 import orbitSquare from '../assets/banner/orbit-square.svg';
 import orbitStairs from '../assets/banner/orbit-stairs.svg';
@@ -26,10 +25,9 @@ import orbitSteps  from '../assets/banner/orbit-steps.svg';
  * (degrees clockwise from "right"); its glyph is turned back by the same
  * angle, so it stays upright.
  *
- * Motion (§8.3): one-time reveal, slowly turning orbits, floating chips that
- * lean after the cursor. Each chip is nested position → reveal → cursor →
- * float → chip, so the transforms never fight. Runs only on screen; off with
- * prefers-reduced-motion.
+ * Motion (§8.3): slowly turning orbits and floating chips that lean after the
+ * cursor. Each chip is nested position → cursor → float → chip, so the
+ * transforms never fight. Runs only on screen; off with prefers-reduced-motion.
  */
 
 const chips = [
@@ -47,9 +45,9 @@ const orbitSets = [
     name: 'wide',
     orbits: [
       { radius: 260, spin: '90s normal', nodes: [{ icon: orbitCross, size: 48, angle: 215 }, { icon: orbitSquare, size: 40, angle: 42 }] },
-      { radius: 390, spin: '105s reverse', nodes: [{ icon: orbitStairs, size: 72, angle: 152 }, { icon: orbitPlay, size: 56, angle: 270 }, { icon: orbitDice, size: 48, angle: 60 }] },
+      { radius: 390, spin: '105s reverse', nodes: [{ icon: orbitStairs, size: 72, angle: 152 }, { icon: orbitRing, size: 56, angle: 270 }, { icon: orbitDice, size: 48, angle: 60 }] },
       { radius: 520, spin: '120s normal', nodes: [{ icon: orbitDice, size: 64, angle: 199 }, { icon: orbitRing, size: 72, angle: 20 }, { icon: orbitCross, size: 56, angle: 90 }, { icon: orbitSteps, size: 64, angle: 290 }] },
-      { radius: 650, spin: '140s reverse', nodes: [{ icon: orbitSteps, size: 64, angle: 168 }, { icon: orbitPlay, size: 56, angle: 351 }, { icon: orbitSquare, size: 56, angle: 75 }, { icon: orbitStairs, size: 72, angle: 255 }] },
+      { radius: 650, spin: '140s reverse', nodes: [{ icon: orbitSteps, size: 64, angle: 168 }, { icon: orbitDice, size: 56, angle: 351 }, { icon: orbitSquare, size: 56, angle: 75 }, { icon: orbitStairs, size: 72, angle: 255 }] },
     ],
   },
   {
@@ -82,7 +80,7 @@ const dashLength = (r: number) => Math.round((2 * Math.PI * r) / DASH) * DASH;
   <div class="banner__inner">
     <div class="banner__card">
 
-      <div class="banner__orbits reveal reveal--orbits" aria-hidden="true">
+      <div class="banner__orbits" aria-hidden="true">
         {orbitSets.map((set) => (
           <div class:list={['orbits', `orbits--${set.name}`]}>
             {set.orbits.map(({ radius, spin, nodes }) => (
@@ -102,16 +100,14 @@ const dashLength = (r: number) => Math.round((2 * Math.PI * r) / DASH) * DASH;
       </div>
 
       <ul class="banner__chips">
-        {chips.map(({ slug, label, icon, float, delay, pull }, i) => (
+        {chips.map(({ slug, label, icon, float, delay, pull }) => (
           <li class:list={['banner__chip-pos', `banner__chip-pos--${slug}`]}>
-            <div class="reveal" style={`--step:${i + 3}`}>
-              <div data-pull={pull}>
-                <div class="banner__float" style={`--float:${float}s; --float-delay:${delay}s`}>
-                  <span class="banner__chip text-caption-semibold">
-                    <img src={icon.src} alt="" width="20" height="20" class="banner__chip-icon" />
-                    <span class="banner__chip-label">{label}</span>
-                  </span>
-                </div>
+            <div data-pull={pull}>
+              <div class="banner__float" style={`--float:${float}s; --float-delay:${delay}s`}>
+                <span class="banner__chip text-caption-semibold">
+                  <img src={icon.src} alt="" width="20" height="20" class="banner__chip-icon" />
+                  <span class="banner__chip-label">{label}</span>
+                </span>
               </div>
             </div>
           </li>
@@ -119,19 +115,17 @@ const dashLength = (r: number) => Math.round((2 * Math.PI * r) / DASH) * DASH;
       </ul>
 
       <div class="banner__content">
-        <h2 id="banner-heading" class="banner__heading text-h2 reveal" style="--step:1">Looking for a designer<br /> to join your team?</h2>
-        <div class="reveal" style="--step:2">
-          <a
-            class="banner__tg-btn"
-            href={CONTACT.telegram}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <span class="banner__tg-label text-label">Chat on Telegram</span>
-            <ArrowSwap icon={arrowDotsDark} direction="right" class="banner__tg-arrow" />
-            <span class="sr-only">(opens in new tab)</span>
-          </a>
-        </div>
+        <h2 id="banner-heading" class="banner__heading text-h2">Looking for a designer<br /> to join your team?</h2>
+        <a
+          class="banner__tg-btn"
+          href={CONTACT.telegram}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <span class="banner__tg-label text-label">Chat on Telegram</span>
+          <ArrowSwap icon={arrowDotsDark} direction="right" class="banner__tg-arrow" />
+          <span class="sr-only">(opens in new tab)</span>
+        </a>
       </div>
 
     </div>
@@ -328,26 +322,12 @@ const dashLength = (r: number) => Math.round((2 * Math.PI * r) / DASH) * DASH;
 
   /* ====== Motion ====== */
   @media (prefers-reduced-motion: no-preference) {
-    /* Reveal. .is-armed is set by JS only, so without JS nothing is hidden. */
-    .is-armed .reveal {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-    .is-armed .reveal--orbits { transform: scale(0.96); }
-    .is-armed.is-revealed .reveal {
-      opacity: 1;
-      transform: none;
-      transition:
-        opacity var(--duration-stack-swap) var(--ease-reveal) calc(var(--step, 0) * 100ms),
-        transform var(--duration-stack-swap) var(--ease-reveal) calc(var(--step, 0) * 100ms); /* 500ms */
-    }
-
     /* The whole orbit turns; the glyph turns back at the same pace, so it
        stays upright. Both share one play state and never drift apart. */
     .orbit--spin { animation: orbit-turn var(--spin) linear infinite paused; }
     .orbit--spin .orbit__glyph { animation: glyph-hold var(--spin) linear infinite paused; }
 
-    .is-revealed .banner__float {
+    .banner__float {
       --lift: 6px;
       animation: chip-float calc(var(--float) / 2) ease-in-out var(--float-delay) infinite alternate paused;
     }
@@ -356,7 +336,7 @@ const dashLength = (r: number) => Math.round((2 * Math.PI * r) / DASH) * DASH;
     .is-visible .banner__float { animation-play-state: running; }
   }
   @media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
-    .is-revealed .banner__float { --lift: 4px; }
+    .banner__float { --lift: 4px; }
   }
 
   @keyframes orbit-turn { to { transform: rotate(360deg); } }
@@ -378,11 +358,9 @@ const dashLength = (r: number) => Math.round((2 * Math.PI * r) / DASH) * DASH;
     const card = section?.querySelector<HTMLElement>('.banner__card');
     if (!section || !card) return;
 
-    section.classList.add('is-armed');
     const io = new IntersectionObserver(([entry]) => {
       section.classList.toggle('is-visible', entry.isIntersecting);
-      if (entry.intersectionRatio >= 0.3) section.classList.add('is-revealed');
-    }, { threshold: [0, 0.3] });
+    });
     io.observe(card);
 
     // Chips lean towards the cursor — real pointer and desktop width only.
