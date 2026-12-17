@@ -180,6 +180,13 @@
     0 11px 4px 0 rgba(186, 186, 186, 0.01),
     0 17px 5px 0 rgba(186, 186, 186, 0);
 
+  /* To-do card in the Experience visual (portfolio-update.md §2.3) */
+  --shadow-todo:
+    0 4px 8px 0 rgba(128, 128, 128, 0.05),
+    0 15px 15px 0 rgba(128, 128, 128, 0.04),
+    0 35px 21px 0 rgba(128, 128, 128, 0.03),
+    0 61px 25px 0 rgba(128, 128, 128, 0.01);
+
   /* Focus ring (paired with focus border via :focus-visible) */
   --shadow-focus:
     0 0 0 4px var(--color-text-primary),
