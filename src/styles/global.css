@@ -30,6 +30,14 @@ html {
   }
 }
 
+/* Home sections reached from the menu: 40px (interactions.md 2.2) + the
+   section's own top padding puts the heading just below the sticky header. */
+#works,
+#experience,
+#faq {
+  scroll-margin-top: 40px;
+}
+
 body {
   font-family: var(--font-family-body);
   font-weight: var(--font-weight-regular);

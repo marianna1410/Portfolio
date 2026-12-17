@@ -39,7 +39,7 @@ const navPrefix = variant === 'home' ? '#' : '/#';
         <ul class="header__nav-list">
           <li><a href={`${navPrefix}works`}      class="header__nav-link text-label" data-scroll-target="works">Works</a></li>
           <li><a href={`${navPrefix}experience`} class="header__nav-link text-label" data-scroll-target="experience">Experience</a></li>
-          <li><a href={`${navPrefix}about`}      class="header__nav-link text-label" data-scroll-target="about">About</a></li>
+          <li><a href={`${navPrefix}faq`}        class="header__nav-link text-label" data-scroll-target="faq">FAQ</a></li>
         </ul>
       </nav>
     )}
@@ -122,7 +122,7 @@ const navPrefix = variant === 'home' ? '#' : '/#';
     Mobile menu dropdown — sibling of pill so positioning is relative to .header
     (which is the sticky positioning context). This avoids the 100vw scrollbar
     discrepancy and lets dropdown align exactly with pill edges.
-    Contains nav (Works/Experience/About) + contacts (Email/LinkedIn/Telegram).
+    Contains nav (Works/Experience/FAQ) + contacts (Email/LinkedIn/Telegram).
   */}
   <ul
     id="mobile-menu"
@@ -134,7 +134,7 @@ const navPrefix = variant === 'home' ? '#' : '/#';
     {/* Nav tabs — full-width buttons with SVG dotted border, stacked vertically */}
     <li role="none"><a href={`${navPrefix}works`}      role="menuitem" class="header__menu-tab text-label" data-scroll-target="works">Works</a></li>
     <li role="none"><a href={`${navPrefix}experience`} role="menuitem" class="header__menu-tab text-label" data-scroll-target="experience">Experience</a></li>
-    <li role="none"><a href={`${navPrefix}about`}      role="menuitem" class="header__menu-tab text-label" data-scroll-target="about">About</a></li>
+    <li role="none"><a href={`${navPrefix}faq`}        role="menuitem" class="header__menu-tab text-label" data-scroll-target="faq">FAQ</a></li>
 
     {/* Section label "CONTACT" (decorative — not a focusable menu item) */}
     <li role="separator" class="header__menu-section-label text-caption-mono">CONTACT</li>
