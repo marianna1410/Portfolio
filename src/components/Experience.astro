@@ -706,26 +706,25 @@ const SOUND_DOTS = 4;
       .to(outer, { opacity: 0.2, duration: 0.3, ease: 'power1.out' }, 0)
       .to(outer, { scale: 1.1, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 5 }, 0.15);
 
-    // Sound works like a level meter: the dots never move, the bottom row is
-    // always lit, the ones above light up and go out with the "voice".
-    const STEP = 0.17;
-    const levels = [
-      [2, 3, 1, 2, 4, 2, 1, 3, 2, 1, 2, 3, 1, 4, 2, 1, 2, 1],
-      [4, 2, 3, 4, 3, 1, 3, 4, 2, 1, 4, 3, 2, 3, 4, 2, 3, 1],
-      [3, 1, 2, 3, 2, 3, 1, 2, 4, 1, 3, 4, 2, 1, 3, 1, 2, 1],
+    // Sound works like a level meter: the dots never move, the ones on top
+    // softly light up and go out. Calm speech: one dot at a time, and the
+    // columns take turns. Starts and ends on the design's 2–4–3, which is
+    // also what stays on screen in the quiet part.
+    const STEP = 0.45;
+    const columns = [
+      { rest: 2, delay: 0,    levels: [3, 2, 1, 2, 3, 2] },
+      { rest: 4, delay: 0.15, levels: [3, 2, 3, 4, 3, 4] },
+      { rest: 3, delay: 0.3,  levels: [2, 3, 4, 3, 2, 3] },
     ];
     $('[data-sound]').forEach((col, c) => {
-      col.querySelectorAll('circle').forEach((dot, i) => {
-        if (i === 0) return; // base row
-        tl.set(dot, { opacity: 0 }, 0);
-        let lit = false;
-        levels[c].forEach((level, step) => {
-          const next = i < level;
-          if (next === lit) return;
-          lit = next;
-          tl.to(dot, { opacity: next ? 1 : 0, duration: 0.12, ease: 'none' }, step * STEP);
-        });
-      });
+      const dots = col.querySelectorAll('circle');
+      const { rest, delay, levels } = columns[c];
+      levels.reduce((from, to, step) => {
+        // Neighbouring levels differ by one, so exactly one dot changes.
+        const dot = dots[Math.max(from, to) - 1];
+        tl.to(dot, { opacity: to > from ? 1 : 0, duration: 0.35, ease: 'sine.inOut' }, delay + step * STEP);
+        return to;
+      }, rest);
     });
 
     // 2–2.8s: cursor arrives. 2.8s: click.
