@@ -24,6 +24,10 @@ import cursorArrow   from '../assets/experience/cursor-arrow.svg';
  *   ≥1024      visual | Craft   /   Baza | Anyway
  *   768–1023   visual   /   Craft   /   Baza | Anyway
  *   ≤767       one column
+ *
+ * Motion (§8.1, §8.2): the to-do loop is a GSAP timeline, the chip rows are a
+ * CSS marquee. Both run only on screen. With prefers-reduced-motion the visual
+ * shows the "after the click" frame and the chips stand still.
  */
 
 const chipRows = [
@@ -56,7 +60,7 @@ const soundColumns = [2, 4, 3];
       <div class="experience__row experience__row--top">
 
         <!-- ── Decorative visual: a call with a shared to-do list ── -->
-        <div class="experience__tile visual" aria-hidden="true">
+        <div class="experience__tile visual" aria-hidden="true" data-visual>
           <div class="visual__dots dot-pattern"></div>
           <div class="visual__board text-caption-semibold">
             <div class="visual__people">
@@ -80,17 +84,31 @@ const soundColumns = [2, 4, 3];
                 <span class="todo__add"><img src={todoPlus.src} alt="" width="16" height="16" /></span>
               </div>
               <div class="todo__tasks">
-                {tasks.map((task) => (
-                  <div class:list={['todo__task text-body-medium-regular', { 'todo__task--open': !task.done }]}>
-                    <img src={(task.done ? todoCheck : todoUnchecked).src} alt="" width="18" height="18" />
+                {tasks.map((task) => task.done ? (
+                  <div class="todo__task text-body-medium-regular">
+                    <img src={todoCheck.src} alt="" width="18" height="18" />
                     <span>{task.label}</span>
+                  </div>
+                ) : (
+                  /* Both states are stacked, so the click is a plain cross-fade. */
+                  <div class="todo__task text-body-medium-regular">
+                    <span class="todo__stack">
+                      <img src={todoUnchecked.src} alt="" width="18" height="18" />
+                      <img src={todoCheck.src} alt="" width="18" height="18" class="todo__done" data-done />
+                    </span>
+                    <span class="todo__stack">
+                      <span class="todo__pending">{task.label}</span>
+                      <span class="todo__done" data-done>{task.label}</span>
+                    </span>
                   </div>
                 ))}
               </div>
             </div>
             <div class="todo__cursor">
-              <img src={cursorArrow.src} alt="" width="25" height="27" />
-              <span class="todo__cursor-name text-label">Mary</span>
+              <div class="todo__cursor-move" data-cursor>
+                <img src={cursorArrow.src} alt="" width="25" height="27" />
+                <span class="todo__cursor-name text-label">Mary</span>
+              </div>
             </div>
           </div>
 
@@ -103,13 +121,17 @@ const soundColumns = [2, 4, 3];
             </div>
 
             <div class="speaker">
-              <span class="speaker__avatar text-h4-semibold">M</span>
+              <span class="speaker__avatar text-h4-semibold">
+                <span class="speaker__ring speaker__ring--outer" data-ring-outer></span>
+                <span class="speaker__ring" data-ring></span>
+                M
+              </span>
               <span class="speaker__name text-caption-semibold">Mary</span>
               {/* SVG, not CSS boxes: browsers snap tiny boxes to whole screen
                   pixels, which squashes 3px circles at 125% / 150% scaling. */}
               <svg class="speaker__sound" width="17" height="18" viewBox="0 0 17 18">
                 {soundColumns.map((dots, col) => (
-                  <g class="speaker__sound-col">
+                  <g data-sound>
                     {Array.from({ length: dots }, (_, i) => (
                       <circle cx={1.5 + col * 7} cy={16.5 - i * 5} r="1.5" />
                     ))}
@@ -130,17 +152,22 @@ const soundColumns = [2, 4, 3];
           <p class="job__text text-body-large-regular">
             Took 8 projects end to end across banking, <span class="nowrap">e-commerce</span>, and corporate websites. Key contributor to a full <span class="nowrap">e-commerce</span> redesign and a UI kit built from scratch, from user flows to developer handoff. Audited a banking platform and recommended fixes for 125 usability issues. Wrote a 55-rule accessibility guide used by the internal team.
           </p>
-          <div class="chips">
+          <div class="chips" data-chips>
             {chipRows.map((row) => (
               <div class="chips__row">
-                <ul class="chips__list">
-                  {row.map((label) => (
-                    <li class="chips__chip text-caption-regular">
-                      <img src={aiSignGrey.src} alt="" width="20" height="20" />
-                      {label}
-                    </li>
+                <div class="chips__track">
+                  {/* Middle copy is the real list; the outer two only fill the loop. */}
+                  {[true, false, true].map((copy) => (
+                    <ul class:list={['chips__list', { 'chips__list--copy': copy }]} aria-hidden={copy ? 'true' : undefined}>
+                      {row.map((label) => (
+                        <li class="chips__chip text-caption-regular">
+                          <img src={aiSignGrey.src} alt="" width="20" height="20" />
+                          {label}
+                        </li>
+                      ))}
+                    </ul>
                   ))}
-                </ul>
+                </div>
               </div>
             ))}
           </div>
@@ -303,15 +330,45 @@ const soundColumns = [2, 4, 3];
     display: flex;
     padding-inline: var(--chips-bleed);
   }
-  /* Second row hangs from the right edge and runs off the left one. */
+
+  /* Marquee. The track holds three equal copies, so a third of its width is
+     exactly one copy: shifting by that much lands on an identical picture.
+     At rest the middle copy sits where the static design has it. */
+  .chips__track {
+    --copy: calc(100% / 3);
+    display: flex;
+    flex-shrink: 0;
+    animation: chips-left 42s linear infinite paused; /* ≈30px/s */
+  }
+  .chips.is-visible .chips__track { animation-play-state: running; }
+
+  /* Second row hangs from the right edge and moves the other way. */
   .chips__row:nth-child(even) { justify-content: flex-end; }
+  .chips__row:nth-child(even) .chips__track {
+    animation-name: chips-right;
+    animation-duration: 33s; /* shorter row, same ≈30px/s */
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .chips:hover .chips__track { animation-play-state: paused; }
+  }
+
+  @keyframes chips-left {
+    from { transform: translateX(calc(-1 * var(--copy))); }
+    to   { transform: translateX(calc(-2 * var(--copy))); }
+  }
+  /* + one gap: the trailing gap of the copy must not push it off the edge. */
+  @keyframes chips-right {
+    from { transform: translateX(calc(var(--copy) + var(--space-inline-sm))); }
+    to   { transform: translateX(calc(2 * var(--copy) + var(--space-inline-sm))); }
+  }
 
   .chips__list {
     display: flex;
     flex-shrink: 0;
     gap: var(--space-inline-sm);
     margin: 0;
-    padding: 0;
+    padding: 0 var(--space-inline-sm) 0 0; /* gap to the next copy */
     list-style: none;
   }
 
@@ -440,13 +497,17 @@ const soundColumns = [2, 4, 3];
     align-items: center;
     gap: 12px;
   }
-  .todo__task--open { color: var(--color-text-grey-muted); }
+  .todo__stack { display: grid; }
+  .todo__stack > * { grid-area: 1 / 1; }
+  .todo__pending { color: var(--color-text-grey-muted); }
+  .todo__done { opacity: 0; }
 
   .todo__cursor {
     position: absolute;
     top: 246px;
     left: 32px;
   }
+  .todo__cursor-move { transform-origin: 4px 4px; /* tip of the arrow */ }
   .todo__cursor-name {
     position: absolute;
     top: 22px;
@@ -499,7 +560,8 @@ const soundColumns = [2, 4, 3];
     box-shadow: var(--shadow-elevated);
   }
   .speaker__avatar {
-    --ring: 7px; /* (70 − 56) / 2 */
+    --ring: 7px;        /* (70 − 56) / 2 */
+    --ring-outer: 14px; /* (84 − 56) / 2 */
     position: relative;
     display: grid;
     place-items: center;
@@ -509,14 +571,18 @@ const soundColumns = [2, 4, 3];
     background-color: var(--color-accent-blue);
     isolation: isolate;
   }
-  .speaker__avatar::before {
-    content: '';
+  .speaker__ring {
     position: absolute;
     inset: calc(-1 * var(--ring));
     z-index: -1;
     border-radius: inherit;
     background-color: var(--color-accent-blue);
     opacity: 0.4;
+  }
+  /* Second ring shows only while "M" is speaking. */
+  .speaker__ring--outer {
+    inset: calc(-1 * var(--ring-outer));
+    opacity: 0;
   }
   .speaker__name {
     position: absolute;
@@ -530,6 +596,7 @@ const soundColumns = [2, 4, 3];
     position: absolute;
     top: 14px;
     right: 14px;
+    overflow: visible;
     fill: var(--color-accent-dark);
   }
 
@@ -573,7 +640,8 @@ const soundColumns = [2, 4, 3];
       height: 92px;
     }
     .speaker__avatar {
-      --ring: 4px; /* (44 − 36) / 2 */
+      --ring: 4px;       /* (44 − 36) / 2 */
+      --ring-outer: 9px; /* same proportion as desktop */
       width: 36px;
       height: 36px;
       font-size: var(--font-size-body-large);
@@ -597,4 +665,107 @@ const soundColumns = [2, 4, 3];
       white-space: nowrap;
     }
   }
+
+  /* ====== Motion off ====== */
+  @media (prefers-reduced-motion: reduce) {
+    .todo__done { opacity: 1; }
+    .todo__pending { opacity: 0; }
+    .chips__track { animation: none; }
+    .chips__list--copy { display: none; }
+    .chips__list { padding-right: 0; }
+  }
+  @media (scripting: none) {
+    .chips__track { animation: none; }
+    .chips__list--copy { display: none; }
+    .chips__list { padding-right: 0; }
+  }
 </style>
+
+<script>
+  import { gsap } from 'gsap';
+
+  let cleanup: (() => void) | undefined;
+
+  /** One loop, ~6s: "M" speaks → Mary ticks the last task → pause → reset. */
+  function buildTodoLoop(visual: HTMLElement, mobile: boolean) {
+    const $ = (q: string) => visual.querySelectorAll(q);
+    const ring = $('[data-ring]');
+    const outer = $('[data-ring-outer]');
+    const cursor = $('[data-cursor]');
+    const done = $('[data-done]');
+    // Where the cursor waits. Shorter on mobile, or it hides under the call window.
+    const away = mobile ? { x: 40, y: 40 } : { x: 88, y: 56 };
+
+    const tl = gsap.timeline({ paused: true, repeat: -1 });
+
+    // 0–3s: rings pulse, sound columns bounce, each at its own pace. Every
+    // yoyo has an odd repeat count, so it ends exactly where it began.
+    tl.set(cursor, away, 0)
+      .to(ring, { scale: 1.1, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 5 }, 0)
+      .to(outer, { opacity: 0.2, duration: 0.3, ease: 'power1.out' }, 0)
+      .to(outer, { scale: 1.1, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 5 }, 0.15);
+    const beats = [
+      { y: -2, duration: 0.25, repeat: 11 },
+      { y: -3, duration: 0.375, repeat: 7 },
+      { y: -2.5, duration: 0.3, repeat: 9 },
+    ];
+    $('[data-sound]').forEach((col, i) => {
+      tl.to(col, { ...beats[i], ease: 'sine.inOut', yoyo: true }, 0);
+    });
+
+    // 2–2.8s: cursor arrives. 2.8s: click.
+    tl.to(cursor, { x: 0, y: 0, duration: 0.8, ease: 'power2.inOut' }, 2)
+      .to(cursor, { scale: 0.92, duration: 0.075, ease: 'power1.out', yoyo: true, repeat: 1 }, 2.8)
+      .to(done, { opacity: 1, duration: 0.15, ease: 'none' }, 2.86)
+      // 3–4.5s: quiet.
+      .to(outer, { opacity: 0, duration: 0.4, ease: 'power1.out' }, 3.15)
+      // 4.5–6s: reset.
+      .to(done, { opacity: 0, duration: 0.3, ease: 'none' }, 4.5)
+      .to(cursor, { ...away, duration: 1, ease: 'power2.inOut' }, 4.7)
+      .to({}, { duration: 0.3 }, 5.7);
+
+    return tl;
+  }
+
+  function initExperience() {
+    cleanup?.();
+    const visual = document.querySelector<HTMLElement>('[data-visual]');
+    const chips = document.querySelector<HTMLElement>('[data-chips]');
+    if (!visual || !chips) return;
+
+    // matchMedia reverts the timeline (back to the static design) when the
+    // visitor turns reduced motion on, and rebuilds it when it is turned off.
+    const mm = gsap.matchMedia();
+    let tl: gsap.core.Timeline | undefined;
+    let onScreen = false;
+    mm.add({ motion: '(prefers-reduced-motion: no-preference)', mobile: '(max-width: 767px)' }, (ctx) => {
+      if (!ctx.conditions?.motion) return;
+      tl = buildTodoLoop(visual, Boolean(ctx.conditions.mobile));
+      if (onScreen) tl.play();
+      return () => { tl = undefined; };
+    });
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (target === chips) {
+          chips.classList.toggle('is-visible', isIntersecting);
+          return;
+        }
+        onScreen = isIntersecting;
+        if (onScreen) tl?.play();
+        else tl?.pause();
+      });
+    });
+    io.observe(visual);
+    io.observe(chips);
+
+    cleanup = () => {
+      io.disconnect();
+      mm.revert();
+      cleanup = undefined;
+    };
+  }
+
+  document.addEventListener('astro:page-load', initExperience);
+  document.addEventListener('astro:before-swap', () => cleanup?.());
+</script>
