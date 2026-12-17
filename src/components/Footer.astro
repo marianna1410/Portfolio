@@ -119,10 +119,9 @@ const exploreLinks = [
     }
   }
 
-  /* Desktop = 64px inset from 1024px up (mobile-adaptation "desktop" breakpoint
-     is 1024, and Figma 1126-52940 desktop shows 64 — so 64 applies across all
-     real desktop widths, not only ≥1280). */
-  @media (min-width: 1024px) {
+  /* Desktop = 64px inset from 1280 up, same step as every other section, so
+     the left edges stay on one line at 1024-1279 too (Marianna, Dec 2026). */
+  @media (min-width: 1280px) {
     .footer__card {
       padding-inline: var(--container-padding-desktop); /* 64 per Figma */
     }
