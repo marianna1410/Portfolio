@@ -102,10 +102,10 @@ const items = [
               data-faq-answer
             >
               <div class="faq__answer-clip">
-                <div class="faq__chat" style={`--faq-pattern: url("${pattern.src}")`}>
+                <div class="faq__chat" style={`--faq-pattern: url("${pattern.src}"); --last: ${messages.length - 1}`}>
                   <Image src={avatar} alt="" width={144} height={144} class="faq__avatar" />
                   <div class="faq__messages text-body-large-regular">
-                    {messages.map((html) => <div class="faq__message" set:html={html} />)}
+                    {messages.map((html, n) => <div class="faq__message" style={`--n: ${n}`} set:html={html} />)}
                   </div>
                 </div>
               </div>
@@ -333,6 +333,18 @@ const items = [
     }
     .faq__toggle { transition: background-color var(--duration-fast) var(--ease-out); }
     .faq__icon { transition: opacity var(--duration-fast) var(--ease-out); }
+
+    /* Messages arrive one after another, like in a real chat; the photo comes
+       with the last one. .is-chatting is set on click only, so the answer that
+       is open on load just stands there. */
+    .is-chatting .faq__message,
+    .is-chatting .faq__avatar {
+      animation: message-in var(--duration-slow) var(--ease-out) backwards; /* 400ms */
+      animation-delay: calc(100ms + var(--n, var(--last)) * 250ms);
+    }
+  }
+  @keyframes message-in {
+    from { opacity: 0; transform: translateY(8px); }
   }
 </style>
 
@@ -354,7 +366,11 @@ const items = [
     const step = () => {
       const { top } = question.getBoundingClientRect();
       if (top < offset) window.scrollBy({ top: top - offset, behavior: 'instant' });
-      if (list?.getAnimations({ subtree: true }).length) follow = requestAnimationFrame(step);
+      // Height only: following the messages too would fight the visitor's own scroll.
+      const resizing = list?.getAnimations({ subtree: true }).some(
+        (a) => a instanceof CSSTransition && a.transitionProperty === 'grid-template-rows',
+      );
+      if (resizing) follow = requestAnimationFrame(step);
     };
     step();
   }
@@ -367,6 +383,7 @@ const items = [
     const items = Array.from(section.querySelectorAll<HTMLElement>('[data-faq-item]'));
     const setOpen = (item: HTMLElement, open: boolean) => {
       item.classList.toggle('is-open', open);
+      item.classList.toggle('is-chatting', open); // plays the messages in
       item.querySelector('[data-faq-question]')?.setAttribute('aria-expanded', String(open));
     };
 
