@@ -317,25 +317,46 @@ const items = [
   @media (min-width: 480px) and (max-width: 767px) {
     .faq__messages { max-width: 480px; }
   }
+
+  /* ====== Motion ====== */
+  @media (prefers-reduced-motion: no-preference) {
+    .faq__answer {
+      /* Closing: stay visible until the height has collapsed. */
+      transition:
+        grid-template-rows var(--duration-medium) var(--ease-out),
+        visibility 0s linear var(--duration-medium);
+    }
+    .is-open .faq__answer {
+      transition:
+        grid-template-rows var(--duration-medium) var(--ease-out),
+        visibility 0s;
+    }
+    .faq__toggle { transition: background-color var(--duration-fast) var(--ease-out); }
+    .faq__icon { transition: opacity var(--duration-fast) var(--ease-out); }
+  }
 </style>
 
 <script>
   // One answer open at a time; a second click closes it.
   const HEADER_CLEARANCE = { desktop: 96, mobile: 84 }; // same offsets as case anchors
 
-  /** When the previous answer above collapses, the clicked question can slide
-   *  up under the header. Bring it back once the height has settled. */
-  async function keepInView(question: HTMLElement) {
-    const list = question.closest('.faq__list');
-    const running = list?.getAnimations({ subtree: true }) ?? [];
-    await Promise.allSettled(running.map((a) => a.finished));
+  let follow = 0;
+
+  /** When the previous answer above collapses, the clicked question would slide
+   *  up under the header. Correct the scroll on every frame of the animation,
+   *  so it glides up to the header and stops there. */
+  function keepInView(question: HTMLElement) {
+    cancelAnimationFrame(follow);
     const offset = window.matchMedia('(max-width: 767px)').matches
       ? HEADER_CLEARANCE.mobile
       : HEADER_CLEARANCE.desktop;
-    const { top } = question.getBoundingClientRect();
-    if (top >= offset) return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollBy({ top: top - offset, behavior: reduced ? 'auto' : 'smooth' });
+    const list = question.closest('.faq__list');
+    const step = () => {
+      const { top } = question.getBoundingClientRect();
+      if (top < offset) window.scrollBy({ top: top - offset, behavior: 'instant' });
+      if (list?.getAnimations({ subtree: true }).length) follow = requestAnimationFrame(step);
+    };
+    step();
   }
 
   function initFaq() {
