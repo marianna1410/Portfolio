@@ -48,8 +48,9 @@ const tasks = [
   { label: 'Prepare developer handoff', done: false },
 ];
 
-/** Dots per column of the little "speaking" indicator. */
+/** Lit dots per column of the "speaking" indicator, out of SOUND_DOTS. */
 const soundColumns = [2, 4, 3];
+const SOUND_DOTS = 4;
 ---
 
 <section class="experience" id="experience" aria-labelledby="experience-heading">
@@ -130,10 +131,10 @@ const soundColumns = [2, 4, 3];
               {/* SVG, not CSS boxes: browsers snap tiny boxes to whole screen
                   pixels, which squashes 3px circles at 125% / 150% scaling. */}
               <svg class="speaker__sound" width="17" height="18" viewBox="0 0 17 18">
-                {soundColumns.map((dots, col) => (
+                {soundColumns.map((lit, col) => (
                   <g data-sound>
-                    {Array.from({ length: dots }, (_, i) => (
-                      <circle cx={1.5 + col * 7} cy={16.5 - i * 5} r="1.5" />
+                    {Array.from({ length: SOUND_DOTS }, (_, i) => (
+                      <circle cx={1.5 + col * 7} cy={16.5 - i * 5} r="1.5" opacity={i < lit ? 1 : 0} />
                     ))}
                   </g>
                 ))}
@@ -698,19 +699,33 @@ const soundColumns = [2, 4, 3];
 
     const tl = gsap.timeline({ paused: true, repeat: -1 });
 
-    // 0–3s: rings pulse, sound columns bounce, each at its own pace. Every
-    // yoyo has an odd repeat count, so it ends exactly where it began.
+    // 0–3s: rings pulse. Every yoyo has an odd repeat count, so it ends
+    // exactly where it began.
     tl.set(cursor, away, 0)
       .to(ring, { scale: 1.1, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 5 }, 0)
       .to(outer, { opacity: 0.2, duration: 0.3, ease: 'power1.out' }, 0)
       .to(outer, { scale: 1.1, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 5 }, 0.15);
-    const beats = [
-      { y: -2, duration: 0.25, repeat: 11 },
-      { y: -3, duration: 0.375, repeat: 7 },
-      { y: -2.5, duration: 0.3, repeat: 9 },
+
+    // Sound works like a level meter: the dots never move, the bottom row is
+    // always lit, the ones above light up and go out with the "voice".
+    const STEP = 0.17;
+    const levels = [
+      [2, 3, 1, 2, 4, 2, 1, 3, 2, 1, 2, 3, 1, 4, 2, 1, 2, 1],
+      [4, 2, 3, 4, 3, 1, 3, 4, 2, 1, 4, 3, 2, 3, 4, 2, 3, 1],
+      [3, 1, 2, 3, 2, 3, 1, 2, 4, 1, 3, 4, 2, 1, 3, 1, 2, 1],
     ];
-    $('[data-sound]').forEach((col, i) => {
-      tl.to(col, { ...beats[i], ease: 'sine.inOut', yoyo: true }, 0);
+    $('[data-sound]').forEach((col, c) => {
+      col.querySelectorAll('circle').forEach((dot, i) => {
+        if (i === 0) return; // base row
+        tl.set(dot, { opacity: 0 }, 0);
+        let lit = false;
+        levels[c].forEach((level, step) => {
+          const next = i < level;
+          if (next === lit) return;
+          lit = next;
+          tl.to(dot, { opacity: next ? 1 : 0, duration: 0.12, ease: 'none' }, step * STEP);
+        });
+      });
     });
 
     // 2–2.8s: cursor arrives. 2.8s: click.
