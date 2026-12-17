@@ -104,6 +104,15 @@ const { label, variant = 'light', dot = false, id } = Astro.props;
     filter: blur(0.8px);
   }
 
+  /* Mobile: the pill is lower (24 vs 28px), so the same halo fills more of it and
+     reads brighter than on desktop. Scale the halo with the pill and dim it. */
+  @media (max-width: 767px) {
+    .tag--dark .tag__dot::before {
+      filter: blur(4.6px);
+      opacity: 0.7;
+    }
+  }
+
   /* Light-variant glow — a PURE-WHITE soft dot on the #F2F2F2 pill
      (Figma "Light spot", Experience tag node 1120-47915): halo 10px blur 5.4,
      core 6px blur 1. The dark variant's grey dot would read as a dark smudge on

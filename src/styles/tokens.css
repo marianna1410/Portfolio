@@ -99,6 +99,7 @@
   --font-size-label:        16px; /* label / button text; mobile → 14px */
   --font-size-caption:      14px;
   --font-size-caption-mono: 14px; /* Fira Code captions — stable, no mobile override */
+  --font-size-banner-chip:  14px; /* CTA banner chips; mobile 12 */
   --font-size-body-mono-lg: 18px; /* Fira Code large body (Marianna: 20→18); mobile → 16px */
 
   /* Line heights */
@@ -161,6 +162,7 @@
   --radius-3xl:   24px;  /* New — redesign brief §3 (Figma 311-9600) */
   --radius-4xl:   40px;  /* New — redesign brief §3 (Figma 311-9600) */
   --radius-pill:  999px;
+  --radius-banner: 32px;  /* CTA banner card; mobile 20 (portfolio-update.md §2.3) */
 
   /* --------------------------------------------------------
      5. Shadows (Figma Effect Styles)
@@ -179,6 +181,13 @@
     0 6px 4px 0 rgba(186, 186, 186, 0.05),
     0 11px 4px 0 rgba(186, 186, 186, 0.01),
     0 17px 5px 0 rgba(186, 186, 186, 0);
+
+  /* To-do card in the Experience visual (portfolio-update.md §2.3) */
+  --shadow-todo:
+    0 4px 8px 0 rgba(128, 128, 128, 0.05),
+    0 15px 15px 0 rgba(128, 128, 128, 0.04),
+    0 35px 21px 0 rgba(128, 128, 128, 0.03),
+    0 61px 25px 0 rgba(128, 128, 128, 0.01);
 
   /* Focus ring (paired with focus border via :focus-visible) */
   --shadow-focus:
@@ -284,6 +293,7 @@
     --font-size-label:        14px;
     --font-size-body-mono-lg: 16px;
     --font-size-caption-mono: 12px; /* mono-only mobile reduction (Fira Code) */
+    --font-size-banner-chip:  12px;
     /* --font-size-caption (14px) stays identical on mobile — not included. */
 
     /* ── Stack (vertical spacing) ────────────────────────────
@@ -321,6 +331,7 @@
     --radius-xl:  12px;
     --radius-2xl: 16px;
     --radius-4xl: 32px;  /* footer top corners: 40 desktop → 32 mobile (Marianna) */
+    --radius-banner: 20px;
 
     /* ── Layout ──────────────────────────────────────────────*/
     --page-margin: 16px;

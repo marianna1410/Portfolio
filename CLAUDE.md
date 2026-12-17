@@ -9,9 +9,11 @@ If you (Claude) are reading this, **also read the 5 spec files in `Portfolio dev
 
 ## Project
 
-Marianna Delihioz designer portfolio. 3 pages (Home `/`, two case studies `/cases/lucida` and `/cases/vaia`), hosted on Vercel, English only. Custom domain not yet (`*.vercel.app`).
+Marianna Delihioz designer portfolio. 4 pages (Home `/`, case studies `/cases/beauty-store`, `/cases/lucida`, `/cases/vaia`), hosted on Vercel, English only. Custom domain not yet (`*.vercel.app`).
 
-**The site is now DARK** — the full dark redesign shipped to production on `main` (merge commit `eff8ba6`, 2026-09-01). The redesign brief/plan live in the repo at `Portfolio dev planning/redesign-brief.md` + `redesign-plan.md` (source of truth for the dark palette §2, radii §3, per-section changes, animations §8, tech decisions §9). Iron rule from that brief that still applies to any future motion work: **do NOT add new `prefers-reduced-motion` logic** (§1.7) — the header is static on scroll, the footer bird is static. The `redesign` branch is now merged; new work branches off `main`.
+**The site is now DARK** — the full dark redesign shipped to production on `main` (merge commit `eff8ba6`, 2026-09-01). The redesign brief/plan live in the repo at `Portfolio dev planning/redesign-brief.md` + `redesign-plan.md` (source of truth for the dark palette §2, radii §3, per-section changes, animations §8, tech decisions §9). The header is static on scroll, the footer bird is static. New work branches off `main`.
+
+**Home refresh** — shipped to `main` on 2026-12-17 (from `feat/home-refresh-faq`). Spec: `Portfolio dev planning/portfolio-update.md`; it **wins over every older spec file** and records Marianna's later calls. Home order: Hero → Works → Experience & Projects (bento) → Banner (orbits) → FAQ (`#faq`). Behind the Screen is gone. **Reduced-motion rule changed:** Experience, Banner, FAQ and any new motion **must** honor `prefers-reduced-motion`; leave the Hero and other older animations as they are (brief §1.7).
 
 **Analytics:** Vercel Web Analytics (cookieless) is live — `@vercel/analytics` `<Analytics />` in `BaseLayout.astro`. (Supersedes the original "no analytics" decision, per Marianna, 2026.) Vercel auto-started collection once the script shipped in a deploy + real traffic hit the site — no manual "Enable" toggle in the dashboard was needed. Data shows in the project's Analytics tab.
 
@@ -19,6 +21,7 @@ The owner — Marianna — is **not a developer**. She makes creative and produc
 
 ## Source of truth — read these first
 
+- `Portfolio dev planning/portfolio-update.md` — **highest priority**: current home page (Experience, Banner, FAQ, menu, motion)
 - `Portfolio dev planning/interactions.md` — what's clickable, where links go, sticky behavior
 - `Portfolio dev planning/animations.md` — motion specs, GSAP usage, easing, durations
 - `Portfolio dev planning/accessibility.md` — ARIA, keyboard, WCAG 2.2 AA, reduced motion
@@ -132,7 +135,7 @@ Spec: `Portfolio dev planning/animations.md`. Honor `prefers-reduced-motion` (a1
 | Contact + Menu dropdown open/close (fade + slide 8px + chevron rotate) | ✅ committed |
 | Arrow swap-on-hover (footer + header dropdown/menu + hero + case CTAs + Contact chevron ↓ + Go Home ←) | ✅ committed — reusable `ArrowSwap.astro`, `direction` prop (arrow travels where it points), 400ms ease-out, gated `(hover:hover)`, focus-visible ungated. Contact swap suppressed while dropdown open (chevron points up). |
 | Hero "Open Resume" border-color hover (→ stroke/dark-grey, 150ms) | ✅ committed |
-| Header nav tabs (Works/Experience/About) hover → text/muted (150ms) | ✅ committed |
+| Header nav tabs (Works/Experience/FAQ) hover → text/muted (150ms) | ✅ committed |
 | Text-link hover (color shift) for remaining plain/dropdown links | ⏸️ skipped — covered ad-hoc; only "bare" dropdown text remains, deferred |
 | Works card image hover | ✅ done (local) — switched from 2-image cross-fade to **Ken-Burns zoom** `scale(1.06)` 250ms ease-out (matches Next-case card), per Marianna. Unused `*-hover.png` assets deleted. |
 | Next-case card image zoom (scale 1.06) | ✅ already built in Phase 1 |
@@ -243,6 +246,10 @@ For interaction tests (click → measure), do them in a single eval call (the pr
 
 ### 3. Dev server quirks
 
+- **Stale CSS after editing an `.astro` file:** markup updates but scoped styles may not. Restart the dev server before judging a screenshot.
+- **Figma limits:** the `mcp__figma__*` server has a small monthly call limit on Marianna's plan. When it runs out, use `mcp__figma-bridge__*` (reads the file open in her Figma desktop).
+- **SVG from Claude** carry an ~8KB `<metadata>` label. Strip it from copies in `src/assets/` (Marianna's decision); keep the originals in `Assets/`.
+
 - **Actual port: `4321`** (Astro default, ignores `.claude/launch.json` 4322).
 - Preview tool browser sometimes navigates to `chrome-error://`. Recover with
   `mcp__Claude_Preview__preview_eval` running `window.location.href = 'http://localhost:4321/'`.
@@ -267,7 +274,7 @@ Always `npm run build` after structural changes. Catches Astro/TS errors HMR mis
 ## Single sources of truth (don't duplicate URLs)
 
 - `RESUME_URL` (real resume — `/CV_Marianna%20Delihioz_UXUI%20Designer.pdf`, file lives in `public/`) — `src/lib/config.ts`
-- `CONTACT.email / .telegram / .linkedin` — `src/lib/config.ts`
+- `CONTACT.email / .telegram / .linkedin / .dribbble` — `src/lib/config.ts`
 - `PROTOTYPES.lucida.problem1/2/3` and `PROTOTYPES.vaia.shared` — `src/lib/config.ts`
 
 When the resume changes, replace the PDF in `public/` and update `RESUME_URL` in `src/lib/config.ts` to match (filename has spaces → keep them `%20`-encoded in the URL). It's wired into Hero, Footer, and the dropdown via import.
@@ -276,36 +283,22 @@ When the resume changes, replace the PDF in `public/` and update `RESUME_URL` in
 
 - [x] Real `RESUME_URL` — done (real CV PDF in `public/`, replaced placeholder) — `interactions.md` 5.2
 - [ ] Verify on real iPhone Safari, iPad Safari, Chrome desktop in Phase 4
+- [ ] 2 new Dribbble shots — Marianna adds them later; FAQ question 4 stays (her call), no code change needed
+- [ ] Section reveal on scroll — maybe later, for all sections at once (removed from the banner)
 - [ ] Setup custom domain (decision pending)
 - [ ] 404 page (low priority, after main 3 pages are deployed)
 
-## Git state at memory write time
+## Git
 
-Last commits on `main` (pushed to `origin/main`):
-```
-713ea93  fix(footer,lucida): tighter mobile footer link gap + update Lucida proto link
-e565752  feat(behind): Behind the Screen refinements per Figma 472:16885
-4ad04c7  feat(experience): redesign per Figma 798:12038 + mobile adaptation
-4bcfb99  feat(header): animate Contact + Menu dropdowns (fade + slide 8px + arrow)
-0ea024d  feat(header): animate Default ↔ Scrolling state (border + shadow, 200ms)
-39157b5  feat(case-vaia): build Vaia case study + tighten case-template chrome
-128ca8a  refactor(case): typed data modules + dynamic [slug] route for cases
-7362215  feat(case-lucida): Solutions, Summary, and Next project card
-8969224  feat(works): Selected Works section per Figma node 472:16047
-```
-(Earlier scaffold/tokens/fonts/hero/footer commits below these.)
-
-Working tree clean as of last session. The first footer dot-arrow hover-animation
-pilot was **scrapped** (DotArrow.astro deleted, Footer + global.css reverted) — to be
-redone simpler. No uncommitted WIP.
+Use `git log` for history — it is not copied here.
 
 Remote: `https://github.com/marianna1410/Portfolio.git`. Marianna sometimes asks for "local commit only, don't push to GitHub yet". Always ASK before push.
 
 ## How to resume next session — quick start
 
 1. Read this CLAUDE.md (you're doing it now).
-2. Read the 5 spec files in `Portfolio dev planning/` (especially `animations.md` — we're in **Phase 2: micro-animations** — and `mobile-adaptation.md`).
-3. **Current phase = animations.** Next up: redo the footer contact-link hover animation (simpler than the scrapped dot-arrow pilot), then the remaining Phase 2 items above. For any NEW static section/tweak, Marianna gives a Figma node ID and the build workflow below applies.
+2. Read the 5 spec files in `Portfolio dev planning/` (start with `portfolio-update.md`, then `mobile-adaptation.md`).
+3. For any NEW section/tweak, Marianna gives a Figma node ID and the build workflow below applies.
 4. Workflow (building/adjusting a section):
    - `mcp__figma__get_design_context fileKey=Md80hD9zZmtUsYs9ZLg8hM nodeId=...` → get structure
    - `mcp__figma__get_screenshot` → download via curl into `.tmp/` → Read

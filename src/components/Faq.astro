@@ -1,0 +1,401 @@
+---
+import { Image } from 'astro:assets';
+import { CONTACT } from '../lib/config';
+import avatar     from '../assets/faq/faq-avatar.png';
+import pattern    from '../assets/faq/faq-pattern.svg';
+import plus       from '../assets/faq/faq-plus.svg';
+import plusWhite  from '../assets/faq/faq-plus-white.svg';
+import minus      from '../assets/faq/faq-minus.svg';
+import minusWhite from '../assets/faq/faq-minus-white.svg';
+
+/**
+ * FAQ "Quick answers" — portfolio-update.md §5 (Figma 1577:17605 desktop,
+ * 1576:16141 mobile). Replaces Behind the Screen.
+ *
+ * Accordion: the first question is open on load, one answer at a time. Each
+ * answer is a small chat; every string in `messages` is its own bubble (HTML
+ * allowed — the content is ours). Without JavaScript all answers are shown.
+ */
+
+const link = (href: string, label: string) =>
+  `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}<span class="sr-only"> (opens in new tab)</span></a>`;
+
+const items = [
+  {
+    question: 'How do you use AI in your work?',
+    messages: [
+      'Every day, at almost every stage.',
+      `<ul>
+        <li><strong>Claude</strong> for research, analysis, ideas, and quick prototypes. I also build my own skills for it, so I don't have to explain the same task twice.</li>
+        <li><strong>Claude Code</strong> for coded prototypes and websites, including this one.</li>
+        <li><strong>ChatGPT, Midjourney, Recraft</strong> for on-brand images and illustrations.</li>
+      </ul>`,
+      "My approach is spec-driven: I write down the interactions, logic, and rules before Claude Code builds anything. Right now I'm trying out Storybook for a design system.",
+    ],
+  },
+  {
+    question: 'What does your design process look like?',
+    messages: [
+      'I start with questions: what problem is the business trying to solve, who are the users, and what are the limits?',
+      'Then comes discovery. I audit the current product, look at competitors, do desk research, and go through reviews or user data if we have them. From there, I pick the main problems and set priorities.',
+      "I show the client user flows and wireframes early, so we can check we're on the right track. After that it's UI, a few rounds of feedback, and a prototype. Developers get clean files with all the states, edge cases, and design system components.",
+    ],
+  },
+  {
+    question: 'Can you lead a project on your own?',
+    messages: [
+      'Yes, small and mid-sized ones.',
+      "The strongest example is a banking platform: I ran the whole UX audit on my own and recommended a fix for every issue. I've also led the design on a client project. In a team, I can take on separate tasks and handle them independently.",
+    ],
+  },
+  {
+    question: 'Where can I see more of your visual work?',
+    messages: [
+      `On ${link(CONTACT.dribbble, 'Dribbble')}. Most of my cases here are redesigns, so they're mainly about UX.`,
+      'My shots are where I play with style, color, and composition, and I care about that part just as much.',
+    ],
+  },
+  {
+    question: 'What kind of work are you open to?',
+    messages: [
+      "Full-time, part-time, or project work. I'm based in Ukraine and work remotely.",
+      `Message me on ${link(CONTACT.telegram, 'Telegram')} or ${link(CONTACT.linkedin, 'LinkedIn')} and tell me about the role.`,
+    ],
+  },
+];
+---
+
+<section class="faq" id="faq" aria-labelledby="faq-heading">
+  <div class="faq__inner">
+    <h2 id="faq-heading" class="faq__heading text-h2">Quick answers</h2>
+
+    <div class="faq__list">
+      {items.map(({ question, messages }, i) => {
+        const open = i === 0;
+        return (
+          <div class:list={['faq__item', { 'is-open': open }]} data-faq-item>
+            <h3 class="faq__title">
+              <button
+                type="button"
+                class="faq__question text-headline-medium"
+                id={`faq-question-${i + 1}`}
+                aria-expanded={open ? 'true' : 'false'}
+                aria-controls={`faq-answer-${i + 1}`}
+                data-faq-question
+              >
+                <span class="faq__question-text">{question}</span>
+                <span class="faq__toggle" aria-hidden="true">
+                  <img src={plus.src}       alt="" width="20" height="20" class="faq__icon faq__icon--plus" />
+                  <img src={minus.src}      alt="" width="20" height="20" class="faq__icon faq__icon--minus" />
+                  <img src={plusWhite.src}  alt="" width="20" height="20" class="faq__icon faq__icon--plus-white" />
+                  <img src={minusWhite.src} alt="" width="20" height="20" class="faq__icon faq__icon--minus-white" />
+                </span>
+              </button>
+            </h3>
+
+            {/* Outer box: collapsible row (0fr ↔ 1fr). Inner box: clips. */}
+            <div
+              class="faq__answer"
+              id={`faq-answer-${i + 1}`}
+              role="region"
+              aria-labelledby={`faq-question-${i + 1}`}
+              data-faq-answer
+            >
+              <div class="faq__answer-clip">
+                <div class="faq__chat" style={`--faq-pattern: url("${pattern.src}"); --last: ${messages.length - 1}`}>
+                  <Image src={avatar} alt="" width={144} height={144} class="faq__avatar" />
+                  <div class="faq__messages text-body-large-regular">
+                    {messages.map((html, n) => <div class="faq__message" style={`--n: ${n}`} set:html={html} />)}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ====== Section shell ====== */
+  .faq {
+    background-color: var(--color-bg-light-grey);
+    padding-block: var(--space-section-block); /* 64 / 44 */
+    padding-inline: var(--container-padding-desktop);
+  }
+  @media (min-width: 768px) and (max-width: 1279px) {
+    .faq { padding-inline: var(--container-padding-tablet); }
+  }
+  @media (max-width: 767px) {
+    .faq { padding-inline: var(--container-padding-mobile); }
+  }
+
+  .faq__inner {
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr) minmax(0, 758px);
+    column-gap: clamp(64px, 9vw, 130px);
+    align-items: start;
+    max-width: 1312px;
+    margin-inline: auto;
+    width: 100%;
+  }
+  @media (max-width: 1023px) {
+    .faq__inner {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-stack-5xl); /* 48 / 32 */
+    }
+  }
+
+  .faq__heading { color: var(--color-text-black); }
+
+  .faq__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-md); /* 12 / 8 */
+  }
+
+  /* ====== Item ====== */
+  .faq__item {
+    background-color: var(--color-bg-white);
+    border-radius: var(--radius-2xl); /* 20 / 16 */
+  }
+  /* Keyboard focus outlines the whole card, not just the row. */
+  .faq__item:has(.faq__question:focus-visible) {
+    outline: 2px solid var(--color-bg-black);
+    outline-offset: 2px;
+  }
+
+  .faq__title {
+    margin: 0;
+    font: inherit;
+  }
+
+  .faq__question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+    padding: var(--space-inset-xl) var(--space-inset-2xl); /* 20 / 24 */
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    color: var(--color-text-black);
+    text-align: left;
+    cursor: pointer;
+  }
+  .faq__question:focus-visible { outline: none; }
+
+  .faq__toggle {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-l);
+    background-color: var(--color-bg-light-grey);
+  }
+  .is-open .faq__toggle { background-color: var(--color-stroke-light); }
+
+  /* All four icons share one cell; the state decides which one is visible. */
+  .faq__icon {
+    grid-area: 1 / 1;
+    display: block;
+    opacity: 0;
+  }
+  .faq__item:not(.is-open) .faq__icon--plus,
+  .is-open .faq__icon--minus { opacity: 1; }
+
+  @media (hover: hover) and (pointer: fine) {
+    .faq__question:hover .faq__toggle { background-color: var(--color-bg-black); }
+    .faq__item .faq__question:hover .faq__icon--plus,
+    .faq__item .faq__question:hover .faq__icon--minus { opacity: 0; }
+    .faq__item:not(.is-open) .faq__question:hover .faq__icon--plus-white,
+    .is-open .faq__question:hover .faq__icon--minus-white { opacity: 1; }
+  }
+
+  /* ====== Answer ====== */
+  .faq__answer {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden; /* keeps links in closed answers out of the Tab order */
+  }
+  .is-open .faq__answer {
+    grid-template-rows: 1fr;
+    visibility: visible;
+  }
+  @media (scripting: none) {
+    .faq__answer {
+      grid-template-rows: 1fr;
+      visibility: visible;
+    }
+    .faq__toggle { display: none; }
+  }
+  .faq__answer-clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .faq__chat {
+    display: flex;
+    align-items: flex-end; /* photo sits by the last message */
+    gap: 12px;
+    margin: 0 8px 8px;
+    padding: 24px 16px;
+    border-radius: var(--radius-l);
+    /* The plain strip on the left hides slivers of the previous pattern tile. */
+    --pattern-x: 8px;
+    --pattern-y: 0px;
+    background:
+      linear-gradient(var(--color-bg-light-grey) 0 0) 0 0 / var(--pattern-x) 100% no-repeat,
+      var(--color-bg-light-grey) var(--faq-pattern) var(--pattern-x) var(--pattern-y) / 192px 160px;
+  }
+
+  .faq__avatar {
+    display: block;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent-blue);
+    object-fit: cover;
+  }
+
+  .faq__messages {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-stack-sm);
+    min-width: 0;
+    max-width: 632px;
+    color: var(--color-text-black);
+    text-wrap: pretty;
+  }
+  .faq__message {
+    padding: 12px 20px;
+    border-radius: var(--radius-2xl);
+    background-color: var(--color-bg-white);
+    overflow-wrap: anywhere;
+  }
+  .faq__message:last-child { border-bottom-left-radius: var(--radius-s); }
+
+  /* Bubble content comes in through set:html, hence :global. */
+  .faq__message :global(ul) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-sm);
+    margin: 0;
+    padding-left: 1.5em;
+    list-style: disc;
+  }
+  .faq__message :global(strong) { font-weight: var(--font-weight-semibold); }
+  .faq__message :global(a) {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-thickness: 1px;
+  }
+
+  /* ====== Mobile ====== */
+  @media (max-width: 767px) {
+    .faq__question { padding: 20px; }
+    .faq__question-text { text-wrap: balance; }
+
+    .faq__chat {
+      gap: 8px;
+      margin: 0 4px 4px;
+      padding: var(--space-inset-xl) var(--space-inset-sm); /* 16 / 8 */
+      --pattern-x: 4px;
+      --pattern-y: -7px;
+    }
+    .faq__avatar { width: 32px; height: 32px; }
+    .faq__messages { max-width: 279px; }
+    .faq__message { padding: 12px 16px; }
+  }
+  /* Large phones in landscape and small tablets: let the bubbles use the width. */
+  @media (min-width: 480px) and (max-width: 767px) {
+    .faq__messages { max-width: 480px; }
+  }
+
+  /* ====== Motion ====== */
+  @media (prefers-reduced-motion: no-preference) {
+    .faq__answer {
+      /* Closing: stay visible until the height has collapsed. */
+      transition:
+        grid-template-rows var(--duration-medium) var(--ease-out),
+        visibility 0s linear var(--duration-medium);
+    }
+    .is-open .faq__answer {
+      transition:
+        grid-template-rows var(--duration-medium) var(--ease-out),
+        visibility 0s;
+    }
+    .faq__toggle { transition: background-color var(--duration-fast) var(--ease-out); }
+    .faq__icon { transition: opacity var(--duration-fast) var(--ease-out); }
+
+    /* Messages arrive one after another, like in a real chat; the photo comes
+       with the last one. .is-chatting is set on click only, so the answer that
+       is open on load just stands there. */
+    .is-chatting .faq__message,
+    .is-chatting .faq__avatar {
+      animation: message-in var(--duration-slow) var(--ease-out) backwards; /* 400ms */
+      animation-delay: calc(100ms + var(--n, var(--last)) * 250ms);
+    }
+  }
+  @keyframes message-in {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+</style>
+
+<script>
+  // One answer open at a time; a second click closes it.
+  const HEADER_CLEARANCE = { desktop: 96, mobile: 84 }; // same offsets as case anchors
+
+  let follow = 0;
+
+  /** When the previous answer above collapses, the clicked question would slide
+   *  up under the header. Correct the scroll on every frame of the animation,
+   *  so it glides up to the header and stops there. */
+  function keepInView(question: HTMLElement) {
+    cancelAnimationFrame(follow);
+    const offset = window.matchMedia('(max-width: 767px)').matches
+      ? HEADER_CLEARANCE.mobile
+      : HEADER_CLEARANCE.desktop;
+    const list = question.closest('.faq__list');
+    const step = () => {
+      const { top } = question.getBoundingClientRect();
+      if (top < offset) window.scrollBy({ top: top - offset, behavior: 'instant' });
+      // Height only: following the messages too would fight the visitor's own scroll.
+      const resizing = list?.getAnimations({ subtree: true }).some(
+        (a) => a instanceof CSSTransition && a.transitionProperty === 'grid-template-rows',
+      );
+      if (resizing) follow = requestAnimationFrame(step);
+    };
+    step();
+  }
+
+  function initFaq() {
+    const section = document.querySelector<HTMLElement>('.faq');
+    if (!section || section.dataset.faqInit === '1') return;
+    section.dataset.faqInit = '1';
+
+    const items = Array.from(section.querySelectorAll<HTMLElement>('[data-faq-item]'));
+    const setOpen = (item: HTMLElement, open: boolean) => {
+      item.classList.toggle('is-open', open);
+      item.classList.toggle('is-chatting', open); // plays the messages in
+      item.querySelector('[data-faq-question]')?.setAttribute('aria-expanded', String(open));
+    };
+
+    items.forEach((item) => {
+      const question = item.querySelector<HTMLButtonElement>('[data-faq-question]');
+      question?.addEventListener('click', () => {
+        const willOpen = !item.classList.contains('is-open');
+        items.forEach((other) => setOpen(other, other === item && willOpen));
+        if (willOpen) keepInView(question);
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initFaq);
+</script>

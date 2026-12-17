@@ -1,537 +1,806 @@
 ---
 import { Image } from 'astro:assets';
-import Tag          from './Tag.astro';
-import craftPattern  from '../assets/icons/experience-craft-pattern.svg';
-import bazaPattern   from '../assets/icons/experience-baza-pattern.svg';
-import workBorder    from '../assets/icons/experience-work-border.svg';
+import craftLogo     from '../assets/experience/craft-logo.png';
+import aiSignGrey    from '../assets/experience/ai-sign-grey.svg';
+import callEnd       from '../assets/experience/call-end.svg';
+import callVideoOff  from '../assets/experience/call-video-off.svg';
+import callSpeaker   from '../assets/experience/call-speaker.svg';
+import callChat      from '../assets/experience/call-chat.svg';
+import boardChevron  from '../assets/experience/board-chevron.svg';
+import todoPlus      from '../assets/experience/todo-plus.svg';
+import todoCheck     from '../assets/experience/todo-check.svg';
+import todoUnchecked from '../assets/experience/todo-unchecked.svg';
+import cursorArrow   from '../assets/experience/cursor-arrow.svg';
 
 /**
- * Experience section — Figma node 1120:47026 (dark redesign; prev 798:12038).
+ * Experience & Projects — portfolio-update.md §3 (Figma 1548:17348 desktop,
+ * 1557:19568 mobile).
  *
- * Layout: "Experience" light Tag → heading → single "Work experience" card
- * (32px padding) with a two-column grid: Timeline (212px, dates + vertical line
- * + dot) | Companies (1fr). Section stays on white bg per the redesign.
+ * Bento grid on a light-grey tray: a decorative "call + to-do" visual, then
+ * Craft Innovations (with two rows of skill chips), Baza Trainee Ukraine and
+ * Anyway. Pixel sizes without a token (illustration geometry) come from §3.5
+ * and §3.6 of the spec.
  *
- * Redesign changes (brief §6.3):
- *  - Top label: mono {EXPERIENCE} caption → Tag/on page light pill "EXPERIENCE"
- *  - First job (Craft Innovations): all 4 contribution bullets rewritten
- *  - Removed the "Skills acquired over time" paper-pill grid entirely
+ *   ≥1024      visual | Craft   /   Baza | Anyway
+ *   768–1023   visual   /   Craft   /   Baza | Anyway
+ *   ≤767       one column
  *
- * Timeline vertical line drawn via ::after on the first aside + ::before on the
- * second aside, so it runs exactly from first-dot-bottom through the job gap to
- * second-dot-center without extending past the endpoints.
- *
- * Mobile (≤767px): collapses to single column — dates appear inline above each
- * company block; timeline line/dot hidden; card padding reduces.
+ * Motion (§8.1, §8.2): the to-do loop is a GSAP timeline, the chip rows are a
+ * CSS marquee. Both run only on screen. With prefers-reduced-motion the visual
+ * shows the "after the click" frame and the chips stand still.
  */
 
-const jobs = [
-  {
-    pattern: craftPattern,
-    role: 'UX/UI Designer',
-    company: 'Craft Innovations',
-    companyType: 'Research & Design firm',
-    dateRange: 'Dec 2023 — Nov 2025',
-    durationCount: '2 years',
-    employmentType: 'full-time',
-    contributions: [
-      'Worked on 8 projects across banking, e-commerce, and corporate websites, from early research and user flows through UI design, design systems, and developer handoff.',
-      'Led an independent UX audit of an online banking platform based on established usability heuristics. Converted insights into prioritized recommendations to improve navigation, system consistency, and core user flows.',
-      'Owned key areas of a full-scale e-commerce store redesign, including search, brand pages, and mobile adaptation. Grounded design decisions in Baymard research and competitive analysis, modernizing visuals while maintaining brand recognition.',
-      "Created the team's internal accessibility guide, 55 rules based on WCAG 2.2, and owned the design side of accessibility for a full bank website redesign.",
-    ],
-  },
-  {
-    pattern: bazaPattern,
-    role: 'Junior UX/UI Designer',
-    company: 'Baza Trainee Ukraine',
-    companyType: 'Non-profit organization',
-    dateRange: 'Jul 2023 — Dec 2023',
-    durationCount: '6 months',
-    employmentType: 'part-time',
-    contributions: [
-      "Helped design a children's e-reading web platform, focusing on creating engaging experiences for young audiences.",
-      'Designed user flows for quiz interactions using the established design system.',
-      'Collaborated closely with a cross-functional team of designers and developers, gaining hands-on experience with the product development process.',
-    ],
-  },
+const chipRows = [
+  [
+    'In-Depth Research', 'UX Audit', 'User Flows', 'Heuristic Evaluation',
+    'Information Architecture', 'Effortless UX', 'Prototyping', 'Developer Handoff',
+  ],
+  [
+    'Reusable UI Kits', 'Responsive Layouts', 'WCAG 2.2 Accessibility',
+    'Polished UI', 'Online Banking', 'E-commerce',
+  ],
 ];
 
+const tasks = [
+  { label: 'Finish desk research', done: true },
+  { label: 'Analyze user feedback', done: true },
+  { label: 'Build a prototype', done: true },
+  { label: 'Prepare developer handoff', done: false },
+];
+
+/** Lit dots per column of the "speaking" indicator, out of SOUND_DOTS. */
+const soundColumns = [2, 4, 3];
+const SOUND_DOTS = 4;
 ---
 
 <section class="experience" id="experience" aria-labelledby="experience-heading">
   <div class="experience__inner">
+    <h2 id="experience-heading" class="experience__heading text-h2">Experience &amp; Projects</h2>
 
-    <!-- Title block -->
-    <header class="experience__title-block">
-      <Tag label="Experience" variant="light" dot />
-      <h2 id="experience-heading" class="experience__heading text-h2">
-        2+ years of UX-led design from corporate websites to scalable product platforms
-      </h2>
-    </header>
+    <div class="experience__grid">
+      <div class="experience__row experience__row--top">
 
-    <!-- Work experience card -->
-    <div class="experience__work" aria-label="Work history">
-      <!-- Dashed border overlay (same dot pattern as old individual cards) -->
-      <Image
-        src={workBorder}
-        alt=""
-        aria-hidden="true"
-        class="experience__work-border"
-        width={868}
-        height={882}
-      />
-      <!--
-        CSS Grid: 212px (timeline) | 1fr (companies).
-        Each job maps to two grid children: an aside + a company div, interleaved.
-        Grid auto-placement fills col 1 then col 2, so they land on the same row.
-        Child order: aside[0], company[0], aside[1], company[1].
-      -->
-      <div class="experience__work-body">
-        {jobs.map((job, index) => (
-          <>
-            {/* ── Timeline aside (column 1) ────────────────── */}
-            <div
-              class:list={[
-                'experience__aside',
-                index === 0 && 'experience__aside--first',
-                index === jobs.length - 1 && 'experience__aside--last',
-              ]}
-            >
-              {/* Dot: desktop → right of dates (on the timeline line); mobile → left of date row */}
-              <div class="experience__aside-dot" aria-hidden="true"></div>
-              <div class="experience__aside-text">
-                <p class="experience__aside-dates text-caption-mono">{job.dateRange}</p>
-                <p class="experience__aside-duration text-caption-mono"><span class="experience__aside-count">{job.durationCount}</span><span class="experience__aside-type">{job.employmentType}</span></p>
-              </div>
+        <!-- ── Decorative visual: a call with a shared to-do list ── -->
+        <div class="experience__tile visual" aria-hidden="true" data-visual>
+          <div class="visual__dots dot-pattern"></div>
+          <div class="visual__board text-caption-semibold">
+            <div class="visual__people">
+              <span class="visual__person visual__person--m">M</span>
+              <span class="visual__person visual__person--a">A</span>
+              <span class="visual__person visual__person--more">+2</span>
             </div>
+            <img src={boardChevron.src} alt="" width="12" height="12" />
+            <span class="visual__board-line"></span>
+            <span>NDA Project</span>
+          </div>
 
-            {/* ── Company content (column 2) ───────────────── */}
-            <div
-              class:list={[
-                'experience__company',
-                index > 0 && 'experience__company--gap',
-              ]}
-            >
-              <div class="experience__company-header">
-                <div class="experience__company-pattern" aria-hidden="true">
-                  <Image src={job.pattern} alt="" width={52} height={52} />
-                </div>
-                <div class="experience__company-info">
-                  <p class="experience__company-role text-headline-medium">{job.role}</p>
-                  <p class="experience__company-meta text-body-medium-regular">
-                    <span class="experience__company-name">{job.company}</span>
-                    <span class="experience__company-dot" aria-hidden="true"></span>
-                    <span class="experience__company-type">{job.companyType}</span>
-                  </p>
-                </div>
+          <div class="todo">
+            <div class="todo__header">
+              <span class="text-caption-semibold">Notes</span>
+              <span class="todo__time text-caption-regular">10:10</span>
+            </div>
+            <div class="todo__body">
+              <div class="todo__title-row">
+                <span class="text-headline-semibold">To-do list</span>
+                <span class="todo__add"><img src={todoPlus.src} alt="" width="16" height="16" /></span>
               </div>
-
-              <ol class="experience__contributions">
-                {job.contributions.map((text, i) => (
-                  <li class:list={[
-                    'experience__contribution',
-                    i < job.contributions.length - 1 && 'experience__contribution--sep',
-                  ]}>
-                    <span class="experience__contribution-num text-caption-mono">
-                      {String(i + 1).padStart(2, '0')}
+              <div class="todo__tasks">
+                {tasks.map((task) => task.done ? (
+                  <div class="todo__task text-body-medium-regular">
+                    <img src={todoCheck.src} alt="" width="18" height="18" />
+                    <span>{task.label}</span>
+                  </div>
+                ) : (
+                  /* Both states are stacked, so the click is a plain cross-fade. */
+                  <div class="todo__task text-body-medium-regular">
+                    <span class="todo__stack">
+                      <img src={todoUnchecked.src} alt="" width="18" height="18" />
+                      <img src={todoCheck.src} alt="" width="18" height="18" class="todo__done" data-done />
                     </span>
-                    <p class="experience__contribution-text text-body-large-regular">{text}</p>
-                  </li>
+                    <span class="todo__stack">
+                      <span class="todo__pending">{task.label}</span>
+                      <span class="todo__done" data-done>{task.label}</span>
+                    </span>
+                  </div>
                 ))}
-              </ol>
+              </div>
             </div>
-          </>
-        ))}
+            <div class="todo__cursor">
+              <div class="todo__cursor-move" data-cursor>
+                <img src={cursorArrow.src} alt="" width="25" height="27" />
+                <span class="todo__cursor-name text-label">Mary</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="visual__bottom">
+            <div class="call">
+              <span class="call__btn call__btn--end"><img src={callEnd.src} alt="" width="20" height="20" /></span>
+              <span class="call__btn call__btn--video"><img src={callVideoOff.src} alt="" width="18" height="18" /></span>
+              <span class="call__btn call__btn--speaker"><img src={callSpeaker.src} alt="" width="18" height="18" /></span>
+              <span class="call__btn call__btn--chat"><img src={callChat.src} alt="" width="18" height="18" /></span>
+            </div>
+
+            <div class="speaker">
+              <span class="speaker__avatar text-h4-semibold">
+                <span class="speaker__ring speaker__ring--outer" data-ring-outer></span>
+                <span class="speaker__ring" data-ring></span>
+                M
+              </span>
+              <span class="speaker__name text-caption-semibold">Mary</span>
+              {/* SVG, not CSS boxes: browsers snap tiny boxes to whole screen
+                  pixels, which squashes 3px circles at 125% / 150% scaling. */}
+              <svg class="speaker__sound" width="17" height="18" viewBox="0 0 17 18">
+                {soundColumns.map((lit, col) => (
+                  <g data-sound>
+                    {Array.from({ length: SOUND_DOTS }, (_, i) => (
+                      <circle cx={1.5 + col * 7} cy={16.5 - i * 5} r="1.5" opacity={i < lit ? 1 : 0} />
+                    ))}
+                  </g>
+                ))}
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Craft Innovations ── -->
+        <article class="experience__tile job job--craft">
+          <Image src={craftLogo} alt="" width={160} height={160} class="job__logo" />
+          <p class="job__date text-body-large-regular">Dec 2023 – Nov 2025 (2 years)</p>
+          <h3 class="job__title text-h4-semibold">
+            Craft Innovations <span class="job__role text-h4-medium"><span class="job__dash">– </span><span class="nowrap">UX/UI Designer</span></span>
+          </h3>
+          <p class="job__text text-body-large-regular">
+            Took 8 projects end to end across banking, <span class="nowrap">e-commerce</span>, and corporate websites. Key contributor to a full <span class="nowrap">e-commerce</span> redesign and a UI kit built from scratch, from user flows to developer handoff. Audited a banking platform and recommended fixes for 125 usability issues. Wrote a 55-rule accessibility guide used by the internal team.
+          </p>
+          <div class="chips" data-chips>
+            {chipRows.map((row) => (
+              <div class="chips__row">
+                <div class="chips__track">
+                  {/* Middle copy is the real list; the outer two only fill the loop. */}
+                  {[true, false, true].map((copy) => (
+                    <ul class:list={['chips__list', { 'chips__list--copy': copy }]} aria-hidden={copy ? 'true' : undefined}>
+                      {row.map((label) => (
+                        <li class="chips__chip text-caption-regular">
+                          <img src={aiSignGrey.src} alt="" width="20" height="20" />
+                          {label}
+                        </li>
+                      ))}
+                    </ul>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </article>
+      </div>
+
+      <div class="experience__row experience__row--bottom">
+        <article class="experience__tile job">
+          <p class="job__date text-body-large-regular">Jul – Dec 2023 (6 months)</p>
+          <h3 class="job__title text-h4-semibold">
+            Baza Trainee Ukraine <span class="job__role text-h4-medium"><span class="job__dash">– </span><span class="nowrap">Junior UX/UI Designer</span></span>
+          </h3>
+          <p class="job__text text-body-large-regular">
+            Designed quiz user flows for a children's <span class="nowrap">e-reading</span> platform on an established design system, working closely with designers and developers.
+          </p>
+        </article>
+
+        <article class="experience__tile job">
+          <p class="job__date text-body-large-regular">Aug 2026 – Present</p>
+          <h3 class="job__title text-h4-semibold">
+            Anyway <span class="job__role text-h4-medium"><span class="job__dash">– </span><span class="nowrap">Pet project</span></span>
+          </h3>
+          <p class="job__text text-body-large-regular">
+            Taking a habit-tracking web app from idea to launch with AI. Currently in development: my own design system is moving into code, and the first prototype is live.
+          </p>
+        </article>
       </div>
     </div>
-
   </div>
 </section>
 
 <style>
-
   /* ====== Section shell ====== */
   .experience {
     background-color: var(--color-bg-white);
-    padding-block: var(--space-section-block); /* 64px desktop / 44px mobile */
+    padding-block: var(--space-section-block); /* 64 / 44 */
     padding-inline: var(--container-padding-desktop);
-    /* White block on the grey page — rounded TOP corners (Figma [40,40,0,0]);
-       the Banner below carries the matching rounded bottom. 40 desktop / 32 mobile. */
+    /* White block on the grey page — rounded TOP only; the Banner below
+       carries the matching rounded bottom. */
     border-radius: var(--radius-4xl) var(--radius-4xl) 0 0;
   }
-
   @media (min-width: 768px) and (max-width: 1279px) {
-    .experience {
-      padding-inline: var(--container-padding-tablet);
-    }
+    .experience { padding-inline: var(--container-padding-tablet); }
   }
-
   @media (max-width: 767px) {
-    .experience {
-      padding-inline: var(--container-padding-mobile);
-    }
+    .experience { padding-inline: var(--container-padding-mobile); }
   }
 
-  /* ====== Inner column ====== */
   .experience__inner {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    gap: var(--space-stack-5xl); /* 48px desktop / 32px mobile */
-    max-width: 868px; /* Figma content width per redesign (was 800px) */
+    gap: var(--space-stack-5xl); /* 48 / 32 */
+    max-width: 1312px;
     margin-inline: auto;
     width: 100%;
   }
 
-  /* ====== Title block ====== */
-  .experience__title-block {
+  .experience__heading { color: var(--color-text-black); }
+
+  .nowrap { white-space: nowrap; }
+
+  /* ====== Bento grid ====== */
+  .experience__grid {
     display: flex;
     flex-direction: column;
-    gap: var(--space-stack-xl); /* 20px desktop / 16px mobile */
-    align-items: center;
-    text-align: center;
-    width: 100%;
+    gap: var(--space-inline-xl);       /* 20 */
+    padding: var(--space-inset-xl);    /* 20 */
+    background-color: var(--color-bg-light-grey);
+    border-radius: var(--radius-4xl);  /* 40 */
   }
 
-  .experience__heading {
-    color: var(--color-text-black);
-    margin: 0;
-    text-wrap: balance;
+  .experience__row {
+    display: grid;
+    gap: var(--space-inline-xl);
+  }
+  .experience__row--top {
+    grid-template-columns: minmax(0, 737fr) minmax(0, 515fr);
+    min-height: 560px;
+  }
+  .experience__row--bottom {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  /* ====== Work experience card ====== */
-  .experience__work {
-    width: 100%;
-    background-color: var(--color-bg-white); /* Figma: Background/white (was light-grey) */
-    border-radius: var(--radius-2xl); /* 20px desktop / 16px mobile */
-    /*
-      Card padding matches Figma node 798:168582:
-      content starts at (32, 32) → padding 32px all sides.
-      Uses --space-inline-3xl (= 32px desktop / 24px mobile) as the closest token.
-    */
-    padding: var(--space-inline-3xl); /* 32px desktop */
-    position: relative; /* for the absolute-positioned border overlay */
+  .experience__tile {
+    background-color: var(--color-bg-white);
+    border-radius: var(--radius-2xl);  /* 20 / 16 */
   }
 
-  /*
-    Dashed border overlay — same dot pattern as old individual experience cards.
-    SVG uses stroke-dasharray="0.1 8" + vector-effect="non-scaling-stroke" so it
-    scales to any card height while the dot size and gap remain fixed.
-    Hidden on mobile (single-column layout, different aspect ratio would distort corners).
-  */
-  .experience__work-border {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    display: block;
-    border-radius: var(--radius-2xl);
-  }
-
-  @media (max-width: 767px) {
-    .experience__work {
-      padding: var(--space-inset-2xl); /* 20px mobile (Figma container x=20) */
+  @media (max-width: 1023px) {
+    .experience__row--top {
+      grid-template-columns: minmax(0, 1fr);
+      min-height: 0;
     }
   }
 
-  /* ====== Work body — CSS Grid: 212px timeline | 1fr companies ====== */
-  /*
-    Grid children in DOM order: aside[0], company[0], aside[1], company[1].
-    CSS auto-placement lands each pair on the same row, so heights match naturally.
-
-    Timeline column width: 212px (Figma aside frame width).
-    Dot lane: rightmost 12px of the timeline column.
-    Dot center: 212px - 12px(pad-right) - 6px(half dot) = 194px from grid left.
-  */
-  .experience__work-body {
-    display: grid;
-    grid-template-columns: 212px 1fr;
-    position: relative; /* for the continuous timeline line */
+  @media (max-width: 767px) {
+    .experience__grid {
+      gap: var(--space-stack-sm);      /* 8 */
+      padding: var(--space-inset-sm);  /* 8 */
+      border-radius: var(--radius-3xl); /* 24 */
+    }
+    .experience__row { gap: var(--space-stack-sm); }
+    .experience__row--bottom { grid-template-columns: minmax(0, 1fr); }
   }
 
-  /*
-    Continuous DOTTED timeline line — runs from the first dot center straight
-    down through both jobs to the bottom of the last job's content (so the line
-    continues below the second date too, per spec). Both dots sit on top of it
-    (their white fill occludes the line behind each dot).
-    Same dot pattern as the contribution separators: 2px round dots, 8px apart.
-    Dot-lane center = 212px col − 12px aside padding-right − 6px half-dot = 194px.
-  */
-  .experience__work-body::before {
+  /* ====== Job cards ====== */
+  .job {
+    display: flex;
+    flex-direction: column;
+    padding: var(--space-inline-3xl); /* 32 */
+  }
+
+  .job__logo {
+    width: 40px;
+    height: 40px;
+    margin-bottom: var(--space-stack-2xl); /* 24 / 20 */
+  }
+
+  .job__date { color: var(--color-text-grey-muted); }
+
+  .job__title {
+    margin-top: var(--space-stack-sm); /* 8 */
+    color: var(--color-text-black);
+  }
+
+  .job__role { color: var(--color-text-grey-muted); }
+
+  .job__text {
+    margin-top: 16px;
+    color: var(--color-text-dark-grey);
+  }
+
+  @media (max-width: 767px) {
+    .job { padding: var(--space-inset-2xl); /* 20 */ }
+    .job__dash { display: none; }
+    .job__role {
+      display: block;
+      margin-top: var(--space-stack-xs); /* 4 */
+      font-size: var(--font-size-body-large);
+      font-weight: var(--font-weight-regular);
+    }
+  }
+
+  /* ====== Skill chips — bleed past the card padding, clipped by the card ====== */
+  .chips {
+    --chips-bleed: var(--space-inline-3xl); /* = .job padding */
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-stack-sm);
+    margin-top: auto;
+    margin-inline: calc(-1 * var(--chips-bleed));
+    padding-top: var(--space-stack-3xl); /* min gap to the text: 32 / 24 */
+    overflow: hidden;
+  }
+  @media (max-width: 767px) {
+    .chips { --chips-bleed: var(--space-inset-2xl); }
+  }
+
+  .chips__row {
+    display: flex;
+    padding-inline: var(--chips-bleed);
+  }
+
+  /* Marquee. The track holds three equal copies, so a third of its width is
+     exactly one copy: shifting by that much lands on an identical picture.
+     At rest the middle copy sits where the static design has it. */
+  .chips__track {
+    --copy: calc(100% / 3);
+    display: flex;
+    flex-shrink: 0;
+    animation: chips-left 42s linear infinite paused; /* ≈30px/s */
+  }
+  .chips.is-visible .chips__track { animation-play-state: running; }
+
+  /* Second row hangs from the right edge and moves the other way. */
+  .chips__row:nth-child(even) { justify-content: flex-end; }
+  .chips__row:nth-child(even) .chips__track {
+    animation-name: chips-right;
+    animation-duration: 33s; /* shorter row, same ≈30px/s */
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .chips:hover .chips__track { animation-play-state: paused; }
+  }
+
+  @keyframes chips-left {
+    from { transform: translateX(calc(-1 * var(--copy))); }
+    to   { transform: translateX(calc(-2 * var(--copy))); }
+  }
+  /* + one gap: the trailing gap of the copy must not push it off the edge. */
+  @keyframes chips-right {
+    from { transform: translateX(calc(var(--copy) + var(--space-inline-sm))); }
+    to   { transform: translateX(calc(2 * var(--copy) + var(--space-inline-sm))); }
+  }
+
+  .chips__list {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--space-inline-sm);
+    margin: 0;
+    padding: 0 var(--space-inline-sm) 0 0; /* gap to the next copy */
+    list-style: none;
+  }
+
+  .chips__chip {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: var(--space-inline-sm);
+    height: 36px;
+    padding: 8px 12px;
+    border-radius: var(--radius-m);
+    background-color: var(--color-bg-light-grey);
+    color: var(--color-text-dark-grey);
+    white-space: nowrap;
+  }
+
+  /* ====== Visual ====== */
+  .visual {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    color: var(--color-text-black);
+  }
+  .visual img { display: block; flex-shrink: 0; }
+
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .visual { min-height: 480px; }
+  }
+
+  /* Dot grid. `round` fits a whole number of dots, so the margin is the same on
+     all four sides at any size. The first dot sits ~20px from the edge (Figma),
+     in the clear between the edge and the panels, which start at 24px. */
+  .visual__dots {
+    --dot-pattern-color: var(--color-bg-light-grey);
+    --dot-pattern-step: 22px;
+    position: absolute;
+    inset: 9px;
+    z-index: -1;
+    background-repeat: round;
+  }
+
+  /* Project panel */
+  .visual__board {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 48px;
+    padding: 8px 16px 8px 8px;
+    border-radius: var(--radius-xl);
+    background-color: var(--color-bg-light-grey);
+    box-shadow: var(--shadow-elevated);
+    white-space: nowrap;
+  }
+  .visual__people { display: flex; }
+  .visual__person {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 2px solid var(--color-bg-white);
+    border-radius: var(--radius-pill);
+  }
+  .visual__person + .visual__person { margin-left: -4px; }
+  .visual__person--m { background-color: var(--color-accent-blue); }
+  .visual__person--a { background-color: var(--color-accent-light-green); }
+  .visual__person--more { background-color: var(--color-bg-light-grey); }
+  .visual__board-line {
+    width: 1px;
+    height: 18px;
+    background-color: var(--color-stroke-medium-grey);
+  }
+
+  /* To-do card */
+  .todo {
+    position: absolute;
+    top: 94px;
+    left: calc(50% - 232px);
+    width: 328px;
+    border-radius: var(--radius-3xl);
+    isolation: isolate;
+  }
+  /* The big blurred shadow has a layer of its own, so nothing that moves in
+     the card makes the browser redraw it — Android Chrome flickered there.
+     For the same reason every animated part below keeps its own layer
+     (will-change) instead of gaining and losing one mid-animation. */
+  .todo::before {
     content: '';
     position: absolute;
-    left: 193px;  /* 194px center − 1px (half of 2px width) */
-    top: 10px;    /* center of first dot (4px margin-top + 6px half-dot) */
-    bottom: 0;    /* down through the last job to the bottom of its content */
-    width: 2px;
-    background-image: radial-gradient(circle, var(--color-stroke-medium-grey) 1px, transparent 1px);
-    background-position: top center;
-    background-size: 2px 8px;
-    background-repeat: repeat-y;
-    pointer-events: none;
-    z-index: 0;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    box-shadow: var(--shadow-todo);
+    will-change: transform;
   }
-
-  /* ====== Timeline aside (left column) ====== */
-  .experience__aside {
+  /* The blue header runs one radius further down, under the white body, so
+     it shows in the body's rounded top corners only. */
+  .todo__header {
     display: flex;
-    align-items: flex-start;
-    justify-content: flex-end;
-    gap: var(--space-inline-lg); /* 16px gap between text and dot */
-    padding-right: 12px; /* Figma aside pr=12: positions dot 12px from aside right edge */
+    flex-direction: column;
+    padding: 12px 24px calc(12px + var(--radius-3xl));
+    border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
+    background-color: var(--color-accent-blue);
+  }
+  .todo__time { opacity: 0.8; }
+  .todo__body {
     position: relative;
-  }
-
-  /* Desktop: dot sits to the RIGHT of the dates (on the timeline line).
-     DOM has dot first, so push it last via order. (Mobile resets to left.) */
-  .experience__aside-dot {
-    order: 2;
-  }
-
-  /* Gap between job 1 and job 2 (matches Figma 48px spacing between company blocks).
-     The continuous dotted line on .experience__work-body::before runs through this gap. */
-  .experience__aside--last {
-    padding-top: var(--space-stack-5xl); /* 48px desktop */
-  }
-
-  /* Dates and duration text */
-  .experience__aside-text {
     display: flex;
     flex-direction: column;
-    gap: var(--space-stack-sm); /* 8px */
-    text-align: right;
+    gap: 16px;
+    margin-top: calc(-1 * var(--radius-3xl));
+    padding: 20px 24px 24px;
+    border: 1px solid var(--color-bg-light-grey);
+    border-radius: var(--radius-3xl);
+    background-color: var(--color-bg-white);
   }
-
-  .experience__aside-dates {
-    color: var(--color-text-black);
-    margin: 0;
-    white-space: nowrap;
-  }
-
-  .experience__aside-duration {
-    color: var(--color-text-grey-muted);
-    margin: 0;
-    white-space: nowrap;
-  }
-
-  /* "·" separator before the employment type.
-     Desktop: "2 years · full-time".  Mobile (count hidden): "… 2025 · full-time". */
-  .experience__aside-type::before {
-    content: '·';
-    margin-inline: var(--space-inset-xs); /* 4px each side */
-  }
-
-  /* Timeline dot — 12×12 white-fill circle with BLACK 1px ring (Figma: fill
-     Background/white, stroke Text/black 1px inside). Sits on the dotted line.
-     The 4px white box-shadow halo carves a 4px gap in the dotted line around
-     the circle (per spec: more breathing room between line and circle). */
-  .experience__aside-dot {
-    box-sizing: border-box; /* 1px inside stroke → 12px outer like Figma */
-    width: 12px;
-    height: 12px;
-    flex-shrink: 0;
-    margin-top: 4px; /* optical: aligns dot center with first baseline of dates text */
-    border-radius: 50%;
-    border: 1px solid var(--color-text-black);
-    background-color: var(--color-bg-white); /* occludes the dotted line behind it */
-    box-shadow: 0 0 0 var(--space-inset-xs) var(--color-bg-white); /* 4px white gap halo */
-    position: relative;
-    z-index: 1; /* above the timeline line */
-  }
-
-  /* ====== Company content (right column) ====== */
-  /* Figma container (806:187307): flex-col, gap-8px between header and list, pl-32 */
-  .experience__company {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-stack-sm); /* 8px — Figma gap between header and list */
-    padding-left: var(--space-inline-3xl); /* 32px — Figma header x=32 within companies */
-    min-width: 0;
-  }
-
-  .experience__company--gap {
-    padding-top: var(--space-stack-5xl); /* 48px — matches gap between Figma company blocks */
-  }
-
-  /* Company header: pattern icon + role + company meta (Figma items-start) */
-  .experience__company-header {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-inline-lg); /* 16px — Figma gap between pattern and info container */
-  }
-
-  /* Pattern icon — light-grey rounded tile (Figma 806:187309: bg Background/light
-     grey, radius 12px). The pattern image has transparency so the grey shows through. */
-  .experience__company-pattern {
-    width: 52px;
-    height: 52px;
-    flex-shrink: 0;
-    overflow: hidden;
-    background-color: var(--color-bg-light-grey);
-    border-radius: var(--radius-l); /* 12px */
-  }
-
-  .experience__company-pattern :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .experience__company-info {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-stack-xs); /* 4px — Figma gap between role title and company meta */
-    padding-top: 2px; /* Figma pt-2 — optical alignment of text block with pattern icon */
-    min-width: 0;
-  }
-
-  .experience__company-role {
-    color: var(--color-text-black);
-    margin: 0;
-  }
-
-  .experience__company-meta {
+  .todo__title-row {
     display: flex;
     align-items: center;
-    gap: var(--space-inline-sm); /* 8px */
-    margin: 0;
-    flex-wrap: wrap;
+    justify-content: space-between;
   }
-
-  .experience__company-name,
-  .experience__company-type {
-    color: var(--color-text-grey-muted);
+  .todo__add {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-l);
+    background-color: var(--color-bg-black);
   }
-
-  /*
-    3×3 dot separator between company name and type.
-    Figma: bg-[#bbb] opacity-50 → --color-stroke-medium-grey (#BBBBBB) at 50% opacity.
-  */
-  .experience__company-dot {
-    display: inline-block;
-    width: 3px;
-    height: 3px;
-    border-radius: 50%;
-    background-color: var(--color-stroke-medium-grey);
-    opacity: 0.5;
-    flex-shrink: 0;
-  }
-
-  /* ====== Contributions list ====== */
-  /*
-    Figma structure (806:187692 + items):
-      List: pl-24px → sets 24px left indent for all items
-      Items: pt-16px pb-16px, gap-16px between number and text
-      Number container: w-28px, pt-3px (optical mono baseline alignment)
-      No extra padding-left on items — list provides the indent
-  */
-  .experience__contributions {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-    /* No margin-top: parent .experience__company flex gap (8px) handles header→list spacing */
-    padding-left: var(--space-inline-2xl); /* 24px left indent (Figma list pl-24) */
-  }
-
-  .experience__contribution {
+  .todo__tasks {
     display: flex;
-    align-items: flex-start;
-    gap: var(--space-inline-lg); /* 16px between number and text */
-    padding-top: var(--space-inset-lg);    /* 16px top (Figma pt-16) */
-    padding-bottom: var(--space-inset-lg); /* 16px bottom (Figma pb-16/17) */
-    /* No padding-left: the <ol> provides the 24px left indent */
+    flex-direction: column;
+    gap: 12px;
+  }
+  .todo__task {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .todo__stack { display: grid; }
+  .todo__stack > * { grid-area: 1 / 1; }
+  .todo__pending { color: var(--color-text-grey-muted); }
+  .todo__done {
+    opacity: 0;
+    will-change: opacity;
   }
 
-  /*
-    Dotted separator between items — NOT on the last item.
-    Matches the card border's dot pattern (stroke-dasharray="0.1 8"):
-    2px round dots spaced 8px apart, drawn along the item's bottom edge.
-    (CSS `border-dashed` renders long dashes — wrong; we need fine round dots.)
-  */
-  .experience__contribution--sep {
-    background-image: radial-gradient(circle, var(--color-stroke-medium-grey) 1px, transparent 1px);
-    background-position: left bottom;
-    background-size: 8px 2px;
-    background-repeat: repeat-x;
+  .todo__cursor {
+    position: absolute;
+    top: 246px;
+    left: 32px;
+  }
+  .todo__cursor-move {
+    transform-origin: 4px 4px; /* tip of the arrow */
+    will-change: transform;
+  }
+  .todo__cursor-name {
+    position: absolute;
+    top: 22px;
+    left: 17px;
+    padding: 4px 12px;
+    border-radius: var(--radius-m);
+    background-color: var(--color-accent-dark);
+    color: var(--color-text-white);
   }
 
-  .experience__contribution-num {
-    color: var(--color-text-grey-muted);
-    min-width: 28px; /* Figma number container w-28 */
-    flex-shrink: 0;
-    padding-top: 3px; /* Figma pt-3 — optical mono baseline alignment */
+  /* Call controls + speaker window. On desktop the wrapper is only a
+     positioning helper; on mobile it becomes the bottom row. */
+  .visual__bottom {
+    position: absolute;
+    inset: auto 24px 24px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
   }
 
-  .experience__contribution-text {
-    color: var(--color-text-grey-muted);
-    margin: 0;
-    flex: 1 1 0;
-    min-width: 0;
+  .call {
+    display: flex;
+    gap: 8px;
+    padding: 8px;
+    border-radius: var(--radius-2xl);
+    background-color: var(--color-bg-light-grey);
+    box-shadow: var(--shadow-elevated);
+  }
+  .call__btn {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-l);
+    background-color: var(--color-bg-white);
+  }
+  .call__btn--end {
+    width: 56px;
+    background-color: var(--color-system-error);
   }
 
-  /* ====== Mobile: collapse to single column (Figma 826:10080) ====== */
+  .speaker {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 196px;
+    height: 136px;
+    border-radius: var(--radius-2xl);
+    background-color: var(--color-bg-light-grey);
+    box-shadow: var(--shadow-elevated);
+  }
+  .speaker__avatar {
+    --ring: 7px;        /* (70 − 56) / 2 */
+    --ring-outer: 14px; /* (84 − 56) / 2 */
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-accent-blue);
+    isolation: isolate;
+  }
+  .speaker__ring {
+    position: absolute;
+    inset: calc(-1 * var(--ring));
+    z-index: -1;
+    border-radius: inherit;
+    background-color: var(--color-accent-blue);
+    opacity: 0.4;
+    will-change: transform, opacity;
+  }
+  /* Second ring shows only while "M" is speaking. */
+  .speaker__ring--outer {
+    inset: calc(-1 * var(--ring-outer));
+    opacity: 0;
+  }
+  .speaker__name {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    padding: 4px 8px;
+    border-radius: var(--radius-m);
+    background-color: var(--color-bg-white);
+  }
+  .speaker__sound {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    overflow: visible;
+    fill: var(--color-accent-dark);
+    will-change: transform; /* own layer: dots redraw without the window's shadow */
+  }
+
   @media (max-width: 767px) {
-    /*
-      Single column. DOM order (aside1, company1, aside2, company2) stacks as:
-      date row → company → [dotted Line 4] → date row → company.
-    */
-    .experience__work-body {
-      grid-template-columns: 1fr;
+    .visual {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+      padding: 20px;
     }
+    /* Panels start at 20px here, so the first dot moves out to ~11px (Figma). */
+    .visual__dots { inset: 0; }
+    .visual__board { display: none; }
 
-    /* Hide only the continuous vertical timeline line (dots stay — shown left of each date) */
-    .experience__work-body::before {
-      display: none;
+    .todo {
+      position: relative;
+      inset: auto;
+      width: 100%;
     }
+    .todo__header { padding: 12px 20px calc(12px + var(--radius-3xl)); }
+    .todo__body { padding: 20px; }
+    .todo__cursor { top: 241px; left: 29px; } /* spec 247; -6 because the 15px task text makes the rows shorter */
 
-    /* Date row: [dot] dateRange · employmentType — dot on the LEFT, single line */
-    .experience__aside {
-      justify-content: flex-start;
-      align-items: center;
-      padding-right: 0;
-      gap: var(--space-inline-sm); /* 8px between dot and date text */
-      margin-bottom: var(--space-stack-xl); /* 16px gap to the company block below */
+    .visual__bottom {
+      position: static;
+      gap: 8px;
     }
+    .call {
+      flex-shrink: 0;
+      gap: 4px;
+      padding: 4px;
+    }
+    .call__btn { width: 36px; height: 36px; }
+    .call__btn--end { width: 48px; }
+    .call__btn--video { display: none; }
+    .call__btn--chat { order: 1; }    /* mobile order: end, chat, speaker */
+    .call__btn--speaker { order: 2; }
 
-    /* Reset desktop order — dot first (left) on mobile */
-    .experience__aside-dot {
-      order: 0;
-      margin-top: 0; /* centered with the single date line via align-items */
-      box-shadow: none; /* no timeline line to carve a gap into */
+    .speaker {
+      flex: 0 1 128px; /* shrinks on 320px screens */
+      height: 92px;
     }
+    .speaker__avatar {
+      --ring: 4px;       /* (44 − 36) / 2 */
+      --ring-outer: 9px; /* same proportion as desktop */
+      width: 36px;
+      height: 36px;
+      font-size: var(--font-size-body-large);
+    }
+    .speaker__name {
+      bottom: 8px;
+      left: 8px;
+      border-radius: var(--radius-s);
+      font-size: 12px; /* as in Figma — 14 ran into the "M" (Marianna) */
+    }
+    .speaker__sound { top: 10px; right: 10px; }
+  }
 
-    /* dates + duration inline on one row */
-    .experience__aside-text {
-      flex-direction: row;
-      align-items: baseline;
-      gap: 0; /* the "·" before type provides spacing */
-      text-align: left;
+  /* Smallest phones: keep every task on one line so the cursor still points at the last checkbox. */
+  @media (max-width: 359px) {
+    .todo__body { padding-inline: 16px; }
+    .todo__cursor { top: 235px; left: 25px; }
+    .todo__task {
+      gap: 8px;
+      font-size: var(--font-size-caption);
+      white-space: nowrap;
     }
+  }
 
-    /* Mobile drops the duration count ("2 years"/"6 months"); shows only the type */
-    .experience__aside-count {
-      display: none;
-    }
-
-    /* Horizontal dotted separator between the two jobs (Figma Line 4).
-       Drawn at the top of the second date row, with 20px breathing room each side. */
-    .experience__aside--last {
-      padding-top: var(--space-stack-2xl);  /* 20px below the line, above the date */
-      margin-top: var(--space-stack-2xl);   /* 20px above the line, below job 1 */
-      background-image: radial-gradient(circle, var(--color-stroke-medium-grey) 1px, transparent 1px);
-      background-position: left top;
-      background-size: 8px 2px;
-      background-repeat: repeat-x;
-    }
-
-    /* Company sits directly under its date row — no extra top gap (margin handles it) */
-    .experience__company {
-      padding-left: 0;
-    }
-    .experience__company--gap {
-      padding-top: 0;
-    }
+  /* ====== Motion off ====== */
+  @media (prefers-reduced-motion: reduce) {
+    .todo__done { opacity: 1; }
+    .todo__pending { opacity: 0; }
+    .chips__track { animation: none; }
+    .chips__list--copy { display: none; }
+    .chips__list { padding-right: 0; }
+  }
+  @media (scripting: none) {
+    .chips__track { animation: none; }
+    .chips__list--copy { display: none; }
+    .chips__list { padding-right: 0; }
   }
 </style>
+
+<script>
+  import { gsap } from 'gsap';
+
+  let cleanup: (() => void) | undefined;
+
+  /** One loop, ~6s: "M" speaks → Mary ticks the last task → pause → reset. */
+  function buildTodoLoop(visual: HTMLElement, mobile: boolean) {
+    const $ = (q: string) => visual.querySelectorAll(q);
+    const ring = $('[data-ring]');
+    const outer = $('[data-ring-outer]');
+    const cursor = $('[data-cursor]');
+    const done = $('[data-done]');
+    // Where the cursor waits. Shorter on mobile, or it hides under the call window.
+    const away = mobile ? { x: 40, y: 40 } : { x: 88, y: 56 };
+
+    const tl = gsap.timeline({ paused: true, repeat: -1 });
+
+    // 0–3s: rings pulse. Every yoyo has an odd repeat count, so it ends
+    // exactly where it began.
+    tl.set(cursor, away, 0)
+      .to(ring, { scale: 1.1, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 5 }, 0)
+      .to(outer, { opacity: 0.2, duration: 0.3, ease: 'power1.out' }, 0)
+      .to(outer, { scale: 1.1, duration: 0.5, ease: 'sine.inOut', yoyo: true, repeat: 5 }, 0.15);
+
+    // Sound works like a level meter: the dots never move, the ones on top
+    // softly light up and go out. Calm speech: one dot at a time, and the
+    // columns take turns. Starts and ends on the design's 2–4–3, which is
+    // also what stays on screen in the quiet part.
+    const STEP = 0.45;
+    const columns = [
+      { rest: 2, delay: 0,    levels: [3, 2, 1, 2, 3, 2] },
+      { rest: 4, delay: 0.15, levels: [3, 2, 3, 4, 3, 4] },
+      { rest: 3, delay: 0.3,  levels: [2, 3, 4, 3, 2, 3] },
+    ];
+    $('[data-sound]').forEach((col, c) => {
+      const dots = col.querySelectorAll('circle');
+      const { rest, delay, levels } = columns[c];
+      levels.reduce((from, to, step) => {
+        // Neighbouring levels differ by one, so exactly one dot changes.
+        const dot = dots[Math.max(from, to) - 1];
+        tl.to(dot, { opacity: to > from ? 1 : 0, duration: 0.35, ease: 'sine.inOut' }, delay + step * STEP);
+        return to;
+      }, rest);
+    });
+
+    // 2–2.8s: cursor arrives. 2.8s: click.
+    tl.to(cursor, { x: 0, y: 0, duration: 0.8, ease: 'power2.inOut' }, 2)
+      .to(cursor, { scale: 0.92, duration: 0.075, ease: 'power1.out', yoyo: true, repeat: 1 }, 2.8)
+      .to(done, { opacity: 1, duration: 0.15, ease: 'none' }, 2.86)
+      // 3–4.5s: quiet.
+      .to(outer, { opacity: 0, duration: 0.4, ease: 'power1.out' }, 3.15)
+      // 4.5–6s: reset.
+      .to(done, { opacity: 0, duration: 0.3, ease: 'none' }, 4.5)
+      .to(cursor, { ...away, duration: 1, ease: 'power2.inOut' }, 4.7)
+      .to({}, { duration: 0.3 }, 5.7);
+
+    return tl;
+  }
+
+  function initExperience() {
+    cleanup?.();
+    const visual = document.querySelector<HTMLElement>('[data-visual]');
+    const chips = document.querySelector<HTMLElement>('[data-chips]');
+    if (!visual || !chips) return;
+
+    // matchMedia reverts the timeline (back to the static design) when the
+    // visitor turns reduced motion on, and rebuilds it when it is turned off.
+    const mm = gsap.matchMedia();
+    let tl: gsap.core.Timeline | undefined;
+    let onScreen = false;
+    mm.add({ motion: '(prefers-reduced-motion: no-preference)', mobile: '(max-width: 767px)' }, (ctx) => {
+      if (!ctx.conditions?.motion) return;
+      tl = buildTodoLoop(visual, Boolean(ctx.conditions.mobile));
+      if (onScreen) tl.play();
+      return () => { tl = undefined; };
+    });
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(({ target, isIntersecting }) => {
+        if (target === chips) {
+          chips.classList.toggle('is-visible', isIntersecting);
+          return;
+        }
+        onScreen = isIntersecting;
+        if (onScreen) tl?.play();
+        else tl?.pause();
+      });
+    });
+    io.observe(visual);
+    io.observe(chips);
+
+    cleanup = () => {
+      io.disconnect();
+      mm.revert();
+      cleanup = undefined;
+    };
+  }
+
+  document.addEventListener('astro:page-load', initExperience);
+  document.addEventListener('astro:before-swap', () => cleanup?.());
+</script>
