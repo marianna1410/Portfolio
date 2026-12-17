@@ -42,12 +42,14 @@ const chips = [
 
 const orbitSets = [
   {
-    name: 'wide', // ≥768
+    // ≥768. Last two nodes of the three outer orbits start outside the card, so the
+    // first view matches the design; they drift in later and keep it from emptying.
+    name: 'wide',
     orbits: [
       { radius: 260, spin: '90s normal', nodes: [{ icon: orbitCross, size: 48, angle: 215 }, { icon: orbitSquare, size: 40, angle: 42 }] },
-      { radius: 390, spin: '105s reverse', nodes: [{ icon: orbitStairs, size: 72, angle: 152 }] },
-      { radius: 520, spin: '120s normal', nodes: [{ icon: orbitDice, size: 64, angle: 199 }, { icon: orbitRing, size: 72, angle: 20 }] },
-      { radius: 650, spin: '140s reverse', nodes: [{ icon: orbitSteps, size: 64, angle: 168 }, { icon: orbitPlay, size: 56, angle: 351 }] },
+      { radius: 390, spin: '105s reverse', nodes: [{ icon: orbitStairs, size: 72, angle: 152 }, { icon: orbitPlay, size: 56, angle: 270 }, { icon: orbitDice, size: 48, angle: 60 }] },
+      { radius: 520, spin: '120s normal', nodes: [{ icon: orbitDice, size: 64, angle: 199 }, { icon: orbitRing, size: 72, angle: 20 }, { icon: orbitCross, size: 56, angle: 90 }, { icon: orbitSteps, size: 64, angle: 290 }] },
+      { radius: 650, spin: '140s reverse', nodes: [{ icon: orbitSteps, size: 64, angle: 168 }, { icon: orbitPlay, size: 56, angle: 351 }, { icon: orbitSquare, size: 56, angle: 75 }, { icon: orbitStairs, size: 72, angle: 255 }] },
     ],
   },
   {
