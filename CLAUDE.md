@@ -13,7 +13,7 @@ Marianna Delihioz designer portfolio. 4 pages (Home `/`, case studies `/cases/be
 
 **The site is now DARK** — the full dark redesign shipped to production on `main` (merge commit `eff8ba6`, 2026-09-01). The redesign brief/plan live in the repo at `Portfolio dev planning/redesign-brief.md` + `redesign-plan.md` (source of truth for the dark palette §2, radii §3, per-section changes, animations §8, tech decisions §9). The header is static on scroll, the footer bird is static. New work branches off `main`.
 
-**Home refresh (Dec 2026)** — branch `feat/home-refresh-faq`. Spec: `Portfolio dev planning/portfolio-update.md`; it **wins over every older spec file** and records Marianna's later calls. Home order: Hero → Works → Experience & Projects (bento) → Banner (orbits) → FAQ (`#faq`). Behind the Screen is gone. **Reduced-motion rule changed:** Experience, Banner, FAQ and any new motion **must** honor `prefers-reduced-motion`; leave the Hero and other older animations as they are (brief §1.7).
+**Home refresh** — shipped to `main` on 2026-12-17 (from `feat/home-refresh-faq`). Spec: `Portfolio dev planning/portfolio-update.md`; it **wins over every older spec file** and records Marianna's later calls. Home order: Hero → Works → Experience & Projects (bento) → Banner (orbits) → FAQ (`#faq`). Behind the Screen is gone. **Reduced-motion rule changed:** Experience, Banner, FAQ and any new motion **must** honor `prefers-reduced-motion`; leave the Hero and other older animations as they are (brief §1.7).
 
 **Analytics:** Vercel Web Analytics (cookieless) is live — `@vercel/analytics` `<Analytics />` in `BaseLayout.astro`. (Supersedes the original "no analytics" decision, per Marianna, 2026.) Vercel auto-started collection once the script shipped in a deploy + real traffic hit the site — no manual "Enable" toggle in the dashboard was needed. Data shows in the project's Analytics tab.
 
@@ -283,7 +283,7 @@ When the resume changes, replace the PDF in `public/` and update `RESUME_URL` in
 
 - [x] Real `RESUME_URL` — done (real CV PDF in `public/`, replaced placeholder) — `interactions.md` 5.2
 - [ ] Verify on real iPhone Safari, iPad Safari, Chrome desktop in Phase 4
-- [ ] 2 new Dribbble shots before releasing the home refresh, otherwise ship without FAQ question 4
+- [ ] 2 new Dribbble shots — Marianna adds them later; FAQ question 4 stays (her call), no code change needed
 - [ ] Section reveal on scroll — maybe later, for all sections at once (removed from the banner)
 - [ ] Setup custom domain (decision pending)
 - [ ] 404 page (low priority, after main 3 pages are deployed)
