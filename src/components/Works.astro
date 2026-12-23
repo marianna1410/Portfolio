@@ -8,15 +8,15 @@ import beautyStoreDefaultDark from '../assets/projects/beauty-store.png';
 import lucidaDefaultDark from '../assets/projects/lucida.png';
 import vaiaDefaultDark    from '../assets/projects/vaia.png';
 import anywayDefaultDark  from '../assets/projects/anyway.png';
+import { PROTOTYPES } from '../lib/config';
 
 /**
  * Selected Works data — kept inline here. Tags + titles per Figma home
  * node 1120:46061 (Selected Works, 4 cards). Order: Beauty Store → Lucida
  * → Vaia → Anyway.
  *
- * Cards with an `href` route to a case study page. Anyway is a "coming soon"
- * pet project — `href: null`, so it renders as a non-interactive card
- * (no link, no pointer cursor) while keeping the same hover zoom.
+ * Cards route to a case study page. Anyway has no case study yet ("Coming
+ * Soon" tag), so its card opens the live prototype in a new tab.
  */
 const works = [
   {
@@ -45,7 +45,8 @@ const works = [
     tags: ['Web App', 'Habit Tracker', 'Pet Project', 'Coming Soon'],
     title: 'From 0 to 1: A habit tracker designed to sustain momentum through setbacks and reflection',
     defaultImg: anywayDefaultDark,
-    href: null,
+    href: PROTOTYPES.anyway,
+    external: true,
   },
 ];
 ---
@@ -56,18 +57,15 @@ const works = [
 
     <ul class="works__cards">
       {works.map((work) => {
-        // Clickable cases render as <a> (full page load via data-astro-reload —
-        // the Solution after-videos use autoplay, which only fires on a real
-        // navigation, so a client-side View Transition would leave them blank).
-        // The "coming soon" card has no href → it renders as a non-interactive
-        // <div>: no link, no pointer cursor, but the same hover zoom.
-        const Tag = work.href ? 'a' : 'div';
-        const linkProps = work.href
-          ? { href: work.href, 'data-astro-reload': true, 'aria-label': `Open ${work.slug} case study` }
-          : {};
+        // Case pages get a full page load (data-astro-reload): the Solution
+        // after-videos use autoplay, which only fires on a real navigation, so
+        // a client-side View Transition would leave them blank.
+        const linkProps = work.external
+          ? { target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Open Anyway prototype (opens in new tab)' }
+          : { 'data-astro-reload': true, 'aria-label': `Open ${work.slug} case study` };
         return (
           <li class="works__card-item">
-            <Tag class:list={['works__card', { 'works__card--static': !work.href }]} {...linkProps}>
+            <a class="works__card" href={work.href} {...linkProps}>
               <div class="works__card-inner">
                 <div class="works__tags-title">
                   <ul class="works__tags" aria-label="Project metadata">
@@ -87,7 +85,7 @@ const works = [
                   />
                 </div>
               </div>
-            </Tag>
+            </a>
           </li>
         );
       })}
@@ -175,11 +173,6 @@ const works = [
     .works__card {
       height: auto; /* let mobile cards size to content */
     }
-  }
-
-  /* "Coming soon" card (Anyway) is non-interactive — no pointer cursor. */
-  .works__card--static {
-    cursor: default;
   }
 
   .works__card-inner {

@@ -22,4 +22,6 @@ export const PROTOTYPES = {
   vaia: {
     shared: 'https://www.figma.com/proto/rxvFgtIyrkPhymWiRgWKhC/Vaia_Case-Study?node-id=829-5426',
   },
+  // Public production address. The "-git-main-…" one asks visitors to log in to Vercel.
+  anyway: 'https://anyway-recap.vercel.app',
 } as const;
